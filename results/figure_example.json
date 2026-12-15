@@ -1,0 +1,21 @@
+{
+ "id": 6108341,
+ "question": "Who is the author of Villa Amalia?",
+ "s_pop": 70,
+ "p_none": 0.05369079203136364,
+ "p_bm25": 0.9257226490594458,
+ "gain": 0.8720318570280822,
+ "top3_titles": [
+  "Villa Amalia (Athens)",
+  "Villa Amalia (novel)",
+  "Villa Amalia (novel)"
+ ],
+ "bm25_scores_top3": [
+  14.461750984191895,
+  14.336687088012695,
+  13.63029670715332
+ ],
+ "wiki_title_in_top3": 1,
+ "s_wiki_title": "Villa Amalia (novel)",
+ "gain_rank_pct_in_test": 0.0
+}

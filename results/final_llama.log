@@ -1,0 +1,36 @@
+never retrieve                             CV AUBC 0.2812±0.0097  acc@30% 0.2812±0.0097  | test AUBC 0.2709 acc@30% 0.2709
+always retrieve                            CV AUBC 0.3377±0.0105  acc@30% 0.3377±0.0105  | test AUBC 0.3133 acc@30% 0.3133
+random                                     CV AUBC 0.3072±0.0061  acc@30% 0.2933±0.0050  | test AUBC 0.2857 acc@30% 0.2688
+popularity threshold                       CV AUBC 0.3381±0.0082  acc@30% 0.3330±0.0071  | test AUBC 0.3180 acc@30% 0.3122
+P(wrong without retrieval), set C          CV AUBC 0.3165±0.0084  acc@30% 0.2964±0.0107  | test AUBC 0.3008 acc@30% 0.2828
+gain model, set A                          CV AUBC 0.3521±0.0091  acc@30% 0.3589±0.0081  | test AUBC 0.3317 acc@30% 0.3399
+gain model, set B                          CV AUBC 0.3589±0.0067  acc@30% 0.3938±0.0076  | test AUBC 0.3371 acc@30% 0.3721
+gain model, set C                          CV AUBC 0.3742±0.0065  acc@30% 0.4002±0.0081  | test AUBC 0.3532 acc@30% 0.3770
+gain model, set C without popularity       CV AUBC 0.3741±0.0062  acc@30% 0.3997±0.0083  | test AUBC 0.3535 acc@30% 0.3773
+gain model, set C without subject name     CV AUBC 0.3737±0.0063  acc@30% 0.3984±0.0078  | test AUBC 0.3522 acc@30% 0.3766
+gain model, set C without question form    CV AUBC 0.3741±0.0065  acc@30% 0.4003±0.0083  | test AUBC 0.3532 acc@30% 0.3770
+gain model, set C without retrieval evidence CV AUBC 0.3552±0.0094  acc@30% 0.3653±0.0089  | test AUBC 0.3335 acc@30% 0.3441
+best {'A': {'max_depth': 4, 'learning_rate': 0.03}, 'B': {'max_depth': 2, 'learning_rate': 0.03}, 'C': {'max_depth': 3, 'learning_rate': 0.03}}
+set B ['wiki_title_in_top3', 'bm25_top1_minus_mean', 'bm25_entropy10', 'bm25_top1', 'bm25_mean10']
+{
+ "gain C minus popularity threshold": [
+  0.05530276513825688,
+  0.07525376268813444
+ ],
+ "gain C minus gain model, set A": [
+  0.0287014350717536,
+  0.04480224011200562
+ ],
+ "gain C minus gain model, set B": [
+  0.0003500175008750439,
+  0.009459222961148053
+ ],
+ "gain C minus P(wrong without retrieval), set C": [
+  0.08259537976898843,
+  0.10675533776688834
+ ],
+ "gain C at 30% minus always retrieve (100%)": [
+  0.053202660133006674,
+  0.07595379768988447
+ ]
+}

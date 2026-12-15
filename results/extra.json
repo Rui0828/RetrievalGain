@@ -1,0 +1,67 @@
+{
+ "composition_at_30": {
+  "gain model": {
+   "helps": 0.3885647607934656,
+   "hurts": 0.03500583430571762,
+   "neither": 0.23687281213535588,
+   "both correct": 0.3395565927654609
+  },
+  "need classifier": {
+   "helps": 0.049008168028004666,
+   "hurts": 0.009334889148191364,
+   "neither": 0.9393232205367561,
+   "both correct": 0.002333722287047841
+  },
+  "popularity threshold": {
+   "helps": 0.17736289381563594,
+   "hurts": 0.039673278879813305,
+   "neither": 0.6534422403733956,
+   "both correct": 0.1295215869311552
+  },
+  "all test questions": {
+   "helps": 0.13160658032901645,
+   "hurts": 0.08925446272313615,
+   "neither": 0.5974798739936997,
+   "both correct": 0.1816590829541477
+  }
+ },
+ "learners": {
+  "T-learner (two classifiers)": {
+   "cv_acc30": [
+    0.4001752848378615,
+    0.008076666181929877
+   ],
+   "test_acc30": 0.3769688484424221
+  },
+  "three-class gain classifier": {
+   "cv_acc30": [
+    0.4,
+    0.009136485725097659
+   ],
+   "test_acc30": 0.3797689884494225
+  },
+  "S-learner (one classifier, retrieve flag)": {
+   "cv_acc30": [
+    0.3967572304995618,
+    0.008207561625551734
+   ],
+   "test_acc30": 0.37416870843542177
+  }
+ },
+ "cost": {
+  "bm25_top10_and_3_passages_ms_per_question": 9.312736925669014,
+  "two_gbm_inference_us_per_question": 4.262140251847364,
+  "prompt_tokens_with_passages": 459.43,
+  "prompt_tokens_without": 13.118,
+  "prompt_tokens_saved_per_skipped_question": 446.312
+ },
+ "refusal_fallback": {
+  "refusal_rate_with_bm25_all": 0.13773042685918555,
+  "refusals_among_hurt_all": 0.25392083644510827,
+  "acc_bm25_all": 0.3327959627111516,
+  "acc_bm25_with_fallback_all": 0.35648699796733724,
+  "policy_test_acc30": 0.3769688484424221,
+  "policy_test_acc30_with_fallback": 0.3790689534476724,
+  "always_retrieve_test_with_fallback": 0.3353167658382919
+ }
+}

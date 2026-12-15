@@ -1,0 +1,33 @@
+{
+ "none": {
+  "n": 14267,
+  "accuracy": 0.27917572019345344,
+  "accuracy_by_popularity_quintile": [
+   0.174,
+   0.147,
+   0.188,
+   0.281,
+   0.606
+  ],
+  "auc_log_s_pop": 0.7077468266777132,
+  "auc_log_o_pop": 0.6828110777689662,
+  "accuracy_by_relation": {
+   "producer": 0.109,
+   "screenwriter": 0.17,
+   "place of birth": 0.182,
+   "director": 0.194,
+   "composer": 0.199,
+   "genre": 0.217,
+   "author": 0.234,
+   "mother": 0.294,
+   "religion": 0.299,
+   "father": 0.372,
+   "occupation": 0.415,
+   "sport": 0.42,
+   "capital of": 0.521,
+   "country": 0.642,
+   "capital": 0.792,
+   "color": 0.824
+  }
+ }
+}

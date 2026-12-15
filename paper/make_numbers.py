@@ -1,0 +1,213 @@
+"""Generate every number (generated/numbers.tex), the result tables (generated/tab_*.tex) and the accuracy-budget
+figure (figures/budget.pdf) of the final-project paper from the result files, so the text carries no hand-typed number.
+Sources: ../results/{experiment,experiment_qwen,experiment_cv_without_match,eda,analysis}.json, ../data/features.parquet."""
+import json
+from pathlib import Path
+import numpy as np, pandas as pd
+import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
+
+P = Path(__file__).resolve().parent; R = P.parent / 'results'; OUT = P / 'generated'; OUT.mkdir(exist_ok=True)
+ex = json.loads((R / 'experiment.json').read_text()); qw = json.loads((R / 'experiment_qwen.json').read_text())
+eda = json.loads((R / 'eda.json').read_text()); an = json.loads((R / 'analysis.json').read_text())
+d = pd.read_parquet(P.parent / 'data/features.parquet')
+M = {}
+pct = lambda x: f'{100 * x:.1f}'; f3 = lambda x: f'{x:.3f}'; pp = lambda c: f'[{100 * c[0]:+.1f}, {100 * c[1]:+.1f}]'
+
+# data
+M['nQ'] = f'{len(d):,}'; M['nSubj'] = f"{d.subj_id.nunique():,}"; M['nRel'] = str(d.prop.nunique())
+M['nTrain'] = f"{ex['n_train']:,}"; M['nTest'] = f"{ex['n_test']:,}"
+M['nTrainSubj'] = f"{d[d.split == 'train'].subj_id.nunique():,}"; M['nTestSubj'] = f"{d[d.split == 'test'].subj_id.nunique():,}"
+M['popMedian'] = f"{int(d.s_pop.median()):,}"; M['popMin'] = f"{int(d.s_pop.min()):,}"; M['popMax'] = f"{int(d.s_pop.max()):,}"
+M['accNone'] = pct(d.c_none.mean()); M['accBm'] = pct(d.c_bm25.mean()); M['accOracle'] = pct(np.maximum(d.c_none, d.c_bm25).mean())
+M['shareHelps'] = pct((d.gain == 1).mean()); M['shareHurts'] = pct((d.gain == -1).mean())
+M['shareNeither'] = pct(((d.c_none == 0) & (d.c_bm25 == 0)).mean()); M['shareBoth'] = pct(((d.c_none == 1) & (d.c_bm25 == 1)).mean())
+# EDA (training split)
+q = eda['by_popularity_quintile']
+M['edaHelpsQone'] = pct(q['0']['helps']); M['edaHelpsQfive'] = pct(q['4']['helps']); M['edaHurtsQone'] = pct(q['0']['hurts']); M['edaHurtsQfive'] = pct(q['4']['hurts'])
+M['edaAccNoneQfive'] = pct(q['4']['acc_none']); M['edaAccBmQfive'] = pct(q['4']['acc_bm25'])
+t = eda['by_wiki_title_in_top3']
+M['edaHelpsTitle'] = pct(t['yes']['helps']); M['edaHurtsTitle'] = pct(t['yes']['hurts']); M['edaHelpsNoTitle'] = pct(t['no']['helps']); M['edaHurtsNoTitle'] = pct(t['no']['hurts'])
+M['edaNTitle'] = f"{t['yes']['n']:,}"
+fa = eda['feature_association']
+M['miTitle'] = f"{fa['wiki_title_in_top3']['mi_helps']:.3f}"; M['rhoTitle'] = f"{fa['wiki_title_in_top3']['spearman_helps']:.2f}"
+M['rhoPopHelps'] = f"{fa['log_s_pop']['spearman_helps']:.2f}"; M['rhoPopHurts'] = f"{fa['log_s_pop']['spearman_hurts']:.2f}"
+# hyperparameters
+bp = ex['best_params']
+for k in ('A', 'B', 'C'):
+    M[f'depth{k}'] = str(bp[k]['max_depth']); M[f'lr{k}'] = str(bp[k]['learning_rate'])
+M['setBfeatures'] = ', '.join(x.replace('_', '\\_') for x in ex['set_B_features_on_full_train'])
+# main results
+T, CV = ex['test'], ex['cv']
+key = {'never retrieve': 'Never', 'always retrieve': 'Always', 'random': 'Random', 'popularity threshold': 'Pop',
+       'P(wrong without retrieval), set C': 'Need', 'gain model, set A': 'GainA', 'gain model, set B': 'GainB', 'gain model, set C': 'GainC',
+       'gain model, set C without retrieval evidence': 'NoRet', 'gain model, set C without popularity': 'NoPop',
+       'gain model, set C without subject name': 'NoName', 'gain model, set C without question form': 'NoForm'}
+for k, m in key.items():
+    M[f'test{m}'] = pct(T[k]['acc_at_decision_budget']); M[f'cv{m}'] = pct(CV[k]['acc_at_decision_budget'][0]); M[f'cvsd{m}'] = pct(CV[k]['acc_at_decision_budget'][1])
+    M[f'aubc{m}'] = pct(T[k]['aubc']); M[f'aucHelps{m}'] = f"{T[k]['auc_helps']:.2f}"
+    M[f'qtest{m}'] = pct(qw['test'][k]['acc_at_decision_budget']); M[f'qcv{m}'] = pct(qw['cv'][k]['acc_at_decision_budget'][0])
+ci = ex['test_ci_acc_at_30pct']
+M['ciPop'] = pp(ci['gain C minus popularity threshold']); M['ciA'] = pp(ci['gain C minus gain model, set A']); M['ciB'] = pp(ci['gain C minus gain model, set B'])
+M['ciNeed'] = pp(ci['gain C minus P(wrong without retrieval), set C']); M['ciAlways'] = pp(ci['gain C at 30% minus always retrieve (100%)'])
+qci = qw['test_ci_acc_at_30pct']
+M['qciPop'] = pp(qci['gain C minus popularity threshold']); M['qciAlways'] = pp(qci['gain C at 30% minus always retrieve (100%)'])
+M['gainOverAlways'] = f"{100 * (T['gain model, set C']['acc_at_decision_budget'] - T['always retrieve']['acc_at_decision_budget']):.1f}"
+popcurve = T['popularity threshold']['curve']; M['popBest'] = pct(max(popcurve)); M['popBestBudget'] = str(int(100 * np.round(np.argmax(popcurve) * 0.1, 1)))
+gc = T['gain model, set C']['curve']; M['gainBest'] = pct(max(gc)); M['gainBestBudget'] = str(int(100 * np.round(np.argmax(gc) * 0.1, 1)))
+# Qwen labels
+qd = d.copy(); ans = {r['id']: r['possible_answers'] for r in map(json.loads, open(P.parent / 'runs/popqa_bm25top3.jsonl'))}
+for col, f in (('qn', 'qwen_none'), ('qb', 'qwen_bm25top3')):
+    mm = {r['id']: int(any(x.lower() in r['output'].lower() for x in ans[r['id']])) for r in map(json.loads, open(P.parent / f'runs/{f}.out.jsonl'))}
+    qd[col] = qd.id.map(mm)
+M['qAccNone'] = pct(qd.qn.mean()); M['qAccBm'] = pct(qd.qb.mean()); M['qHelps'] = pct((qd.qb - qd.qn == 1).mean()); M['qHurts'] = pct((qd.qb - qd.qn == -1).mean())
+M['labelAgree'] = pct(((qd.qb - qd.qn) == d.gain).mean())
+# importance
+imp = an['importance']
+M['impRet'] = pct(imp['[group] retrieval evidence']['drop_acc_at_30']); M['impRetCI'] = pp(imp['[group] retrieval evidence']['ci95'])
+M['impTitle'] = pct(imp['wiki_title_in_top3']['drop_acc_at_30']); M['impTitleCI'] = pp(imp['wiki_title_in_top3']['ci95'])
+M['impPop'] = pct(imp['[group] popularity']['drop_acc_at_30']); M['impPopCI'] = pp(imp['[group] popularity']['ci95'])
+pat = an['pattern']; M['nHurtRetrieved'] = str(pat['retrieved_and_hurt']); M['nHelpSkipped'] = str(pat['skipped_and_would_help'])
+M['DECISIONPCT'] = str(int(100 * ex['decision_budget']))
+(OUT / 'numbers.tex').write_text(''.join(f'\\newcommand{{\\{k}}}{{{v}}}\n' for k, v in M.items()))
+
+# Table: main results
+rows = [('Never retrieve', 'never retrieve'), ('Always retrieve', 'always retrieve'), ('Random', 'random'),
+        ('Popularity threshold', 'popularity threshold'), ('Need classifier', 'P(wrong without retrieval), set C'), None,
+        ('Gain model, set A', 'gain model, set A'), ('Gain model, set B', 'gain model, set B'), ('\\textbf{Gain model, set C}', 'gain model, set C')]
+cand = [k for _, k in [r for r in rows if r]]
+bt = max(T[k]['acc_at_decision_budget'] for k in cand); bc = max(CV[k]['acc_at_decision_budget'][0] for k in cand)
+ba = max(T[k]['aubc'] for k in cand); bq = max(qw['test'][k]['acc_at_decision_budget'] for k in cand)
+bh = max(T[k]['auc_helps'] for k in cand)
+B = lambda v, b, s: f'\\textbf{{{s}}}' if abs(v - b) < 1e-12 else s
+def auc_cell(k):
+    if k in ('never retrieve', 'always retrieve'):
+        return 'N/A'
+    return B(T[k]['auc_helps'], bh, f"{T[k]['auc_helps']:.2f}")
+
+
+lines = []
+for r in rows:
+    if r is None:
+        lines.append('\\cmidrule(lr){1-6}'); continue
+    n, k = r
+    lines.append(f"{n} & {B(CV[k]['acc_at_decision_budget'][0], bc, pct(CV[k]['acc_at_decision_budget'][0]))} {{\\tiny$\\pm${pct(CV[k]['acc_at_decision_budget'][1])}}} & "
+                 f"{B(T[k]['acc_at_decision_budget'], bt, pct(T[k]['acc_at_decision_budget']))} & {B(T[k]['aubc'], ba, pct(T[k]['aubc']))} & "
+                 f"{auc_cell(k)} & "
+                 f"{B(qw['test'][k]['acc_at_decision_budget'], bq, pct(qw['test'][k]['acc_at_decision_budget']))} \\\\")
+(OUT / 'tab_main.tex').write_text('\n'.join(lines) + '\n\\bottomrule\n')
+
+# Table: feature importance (every feature of the final model)
+names = {'s_pop_raw': 'subject page views', 'prop_code': 'relation type', 'q_len': 'question length', 'log_s_pop': 'log page views',
+         'pop_rank_in_relation': 'popularity rank in relation', 'n_aliases': 'number of aliases', 'name_tokens': 'name length',
+         'name_has_digit': 'name has a digit', 'name_has_paren': 'title has a qualifier', 'name_ambiguity': 'name shared by subjects',
+         'title_differs_from_name': 'title differs from name', 'wh_code': 'question word', 'bm25_top1': 'top-1 BM25 score',
+         'bm25_gap12': 'gap of top two scores', 'bm25_mean10': 'mean top-10 score', 'bm25_top1_minus_mean': 'top-1 minus mean',
+         'bm25_entropy10': 'score entropy', 'subj_in_top3_titles': 'name in top-3 titles', 'wiki_title_in_top3': 'subject page in top 3',
+         'subj_mentions_top3': 'name mentions in top 3'}
+grp = {f: g for g, cols in {'raw': ['s_pop_raw', 'prop_code', 'q_len'], 'popularity': ['log_s_pop', 'pop_rank_in_relation'],
+       'name': ['n_aliases', 'name_tokens', 'name_has_digit', 'name_has_paren', 'name_ambiguity', 'title_differs_from_name'],
+       'question': ['wh_code'], 'retrieval': ['bm25_top1', 'bm25_gap12', 'bm25_mean10', 'bm25_top1_minus_mean', 'bm25_entropy10',
+       'subj_in_top3_titles', 'wiki_title_in_top3', 'subj_mentions_top3']}.items() for f in cols}
+feat = sorted([(k, v) for k, v in imp.items() if not k.startswith('[group]')], key=lambda kv: -kv[1]['drop_acc_at_30'])
+lines = [f"{names[k]} & {grp[k]} & {100 * v['drop_acc_at_30']:+.2f} & [{100 * v['ci95'][0]:+.2f}, {100 * v['ci95'][1]:+.2f}] \\\\" for k, v in feat]
+(OUT / 'tab_importance.tex').write_text('\n'.join(lines) + '\n\\bottomrule\n')
+
+# Table: error cases
+cases = an['cases']
+esc = lambda s: s.replace('&', '\\&').replace('_', '\\_').replace('%', '\\%')
+lines = []
+for c in cases[:2] + cases[3:5]:
+    lines.append(f"{esc(c['question'])} & {c['s_pop']:,} & {c['wiki_title_in_top3']} & {c['pred_gain']:+.2f} & {esc(c['answer_without'])} & {esc(c['answer_with_bm25'])} & {esc(c['gold'][0])} \\\\")
+(OUT / 'tab_cases.tex').write_text('\n'.join(lines[:2]) + '\n\\cmidrule(lr){1-7}\n' + '\n'.join(lines[2:]) + '\n\\bottomrule\n')
+
+# Figure: accuracy against the retrieval budget on the test split
+plt.rcParams.update({'font.family': 'serif', 'font.serif': ['Times New Roman', 'Times', 'DejaVu Serif'], 'font.size': 8,
+                     'axes.spines.top': False, 'axes.spines.right': False, 'axes.linewidth': 0.6})
+fig, ax = plt.subplots(figsize=(3.2, 2.0)); xb = np.arange(0, 101, 10)
+for k, lab, col, ls in (('gain model, set C', 'gain model, set C', '#1F7A72', '-'), ('gain model, set A', 'gain model, set A', '#7FB8B1', '-'),
+                        ('popularity threshold', 'popularity threshold', '#B85C12', '-'), ('P(wrong without retrieval), set C', 'need classifier', '#262A30', '--'),
+                        ('random', 'random', '#9A9EA5', ':')):
+    ax.plot(xb, 100 * np.array(T[k]['curve']), color=col, ls=ls, lw=1.2, label=lab, marker='o', ms=2)
+ax.axhline(100 * T['always retrieve']['aubc'], color='#9A9EA5', lw=0.8, label='always retrieve')
+ax.axvline(30, color='#9A9EA5', lw=0.6, ls=':'); ax.set_xlabel('share of questions retrieved (%)'); ax.set_ylabel('test accuracy (%)')
+ax.legend(frameon=True, facecolor='white', edgecolor='none', framealpha=1, fontsize=6.6, loc='lower center', ncol=2, handlelength=1.6, columnspacing=0.8, borderpad=0.2)
+ax.set_ylim(16, 40); fig.tight_layout(pad=0.3); fig.savefig(P / 'figures/budget.pdf')
+import shutil; shutil.copy(P.parent / 'figures/eda_effects.pdf', P / 'figures/eda_effects.pdf')   # drawn by src/eda.py
+print(len(M), 'macros')
+
+# extra analyses (src/extra.py)
+xa = json.loads((R / 'extra.json').read_text())
+cp = xa['composition_at_30']
+M2 = {'compGainHelps': pct(cp['gain model']['helps']), 'compGainHurts': pct(cp['gain model']['hurts']), 'compGainNeither': pct(cp['gain model']['neither']),
+      'compNeedNeither': pct(cp['need classifier']['neither']), 'compNeedHelps': pct(cp['need classifier']['helps']),
+      'compPopNeither': pct(cp['popularity threshold']['neither']), 'compPopHelps': pct(cp['popularity threshold']['helps']),
+      'compAllHelps': pct(cp['all test questions']['helps'])}
+lr = xa['learners']
+for k, t in (('T-learner (two classifiers)', 'T'), ('three-class gain classifier', 'Three'), ('S-learner (one classifier, retrieve flag)', 'S')):
+    M2[f'lrn{t}'] = pct(lr[k]['cv_acc30'][0]); M2[f'lrnsd{t}'] = pct(lr[k]['cv_acc30'][1]); M2[f'lrnTest{t}'] = pct(lr[k]['test_acc30'])
+c = xa['cost']
+M2['costBm'] = f"{c['bm25_top10_and_3_passages_ms_per_question']:.1f}"; M2['costGbm'] = f"{c['two_gbm_inference_us_per_question']:.1f}"
+M2['tokWith'] = f"{c['prompt_tokens_with_passages']:.0f}"; M2['tokWithout'] = f"{c['prompt_tokens_without']:.0f}"; M2['tokSaved'] = f"{c['prompt_tokens_saved_per_skipped_question']:.0f}"
+M2['tokSavedPolicy'] = f"{0.7 * c['prompt_tokens_saved_per_skipped_question']:.0f}"
+rf = xa['refusal_fallback']
+M2['refRate'] = pct(rf['refusal_rate_with_bm25_all']); M2['refHurt'] = pct(rf['refusals_among_hurt_all'])
+M2['refAlwaysBefore'] = pct(rf['acc_bm25_all']); M2['refAlwaysAfter'] = pct(rf['acc_bm25_with_fallback_all'])
+M2['refPolicyBefore'] = pct(rf['policy_test_acc30']); M2['refPolicyAfter'] = pct(rf['policy_test_acc30_with_fallback'])
+M2['refAlwaysTestAfter'] = pct(rf['always_retrieve_test_with_fallback'])
+with open(OUT / 'numbers.tex', 'a') as f:
+    f.write(''.join(f'\\newcommand{{\\{k}}}{{{v}}}\n' for k, v in M2.items()))
+
+# Figure: composition of the selected questions at the 30% budget
+fig, ax = plt.subplots(figsize=(3.2, 1.35))
+cats = [('helps', '#1F7A72'), ('both correct', '#C9CCD1'), ('neither', '#8E939B'), ('hurts', '#B85C12')]
+rowsf = [('gain model', 'gain model'), ('popularity threshold', 'popularity'), ('need classifier', 'need classifier'), ('all test questions', 'all questions')]
+for yi, (k, lab) in enumerate(rowsf):
+    left = 0
+    for cname, col in cats:
+        v = 100 * cp[k][cname]; ax.barh(yi, v, left=left, color=col, height=0.62, linewidth=0)
+        if v >= 7:
+            ax.text(left + v / 2, yi, f'{v:.0f}', ha='center', va='center', fontsize=6.6, color='white' if cname in ('helps', 'neither', 'hurts') else '#262A30')
+        left += v
+ax.set_yticks(range(len(rowsf)), [r[1] for r in rowsf]); ax.invert_yaxis(); ax.set_xlim(0, 100); ax.set_xlabel('% of selected questions')
+from matplotlib.patches import Patch
+ax.legend(handles=[Patch(color=c, label=n) for n, c in cats], frameon=False, fontsize=6.6, ncol=4, loc='lower center', bbox_to_anchor=(0.45, 1.0), handlelength=0.9, columnspacing=0.8)
+ax.spines['left'].set_visible(False); ax.tick_params(axis='y', length=0)
+fig.tight_layout(pad=0.3); fig.savefig(P / 'figures/composition.pdf')
+print('extra macros', len(M2))
+
+# Table: slices (src/slices.py)
+sl = json.loads((R / 'slices.json').read_text())
+cols = [('never', 'never'), ('always', 'always'), ('popularity threshold', 'popularity threshold'), ('gain model, set A', 'gain model, set A'), ('gain model, set C', 'gain model, set C')]
+names_sl = {'popularity Q1': 'Popularity Q1 (lowest)', 'popularity Q2': 'Popularity Q2', 'popularity Q3': 'Popularity Q3', 'popularity Q4': 'Popularity Q4',
+            'popularity Q5': 'Popularity Q5 (highest)', 'subject page in top 3': 'Subject page in top 3', 'subject page not in top 3': 'Subject page not in top 3'}
+lines = []
+for i, (k, v) in enumerate(sl.items()):
+    best_v = max(v[c] for c, _ in cols)
+    cells = [(f'\\textbf{{{pct(v[c])}}}' if abs(v[c] - best_v) < 1e-12 else pct(v[c])) for c, _ in cols]
+    lines.append(f"{names_sl[k]} & {v['n']:,} & {' & '.join(cells)} & {pct(v['gain model, set C share retrieved'])} \\\\")
+    if k == 'popularity Q5':
+        lines.append('\\cmidrule(lr){1-8}')
+(OUT / 'tab_slices.tex').write_text('\n'.join(lines) + '\n\\bottomrule\n')
+with open(OUT / 'numbers.tex', 'a') as f:
+    f.write(f"\\newcommand{{\\slQfiveRet}}{{{pct(sl['popularity Q5']['gain model, set C share retrieved'])}}}\n\\newcommand{{\\slQoneRet}}{{{pct(sl['popularity Q1']['gain model, set C share retrieved'])}}}\n"
+            f"\\newcommand{{\\slQfiveAlways}}{{{pct(sl['popularity Q5']['always'])}}}\n\\newcommand{{\\slQfiveNever}}{{{pct(sl['popularity Q5']['never'])}}}\n\\newcommand{{\\slQfiveGain}}{{{pct(sl['popularity Q5']['gain model, set C'])}}}\n"
+            f"\\newcommand{{\\slPageRet}}{{{pct(sl['subject page in top 3']['gain model, set C share retrieved'])}}}\n\\newcommand{{\\slNoPageRet}}{{{pct(sl['subject page not in top 3']['gain model, set C share retrieved'])}}}\n")
+
+# transfer (src/transfer.py) and the feature-association table (src/eda.py)
+tf = json.loads((R / 'transfer.json').read_text())['qwen_test_acc30']; tsp = json.loads((R / 'transfer.json').read_text())['spearman_of_scores']
+fa = eda['feature_association']
+top = sorted(fa.items(), key=lambda kv: -kv[1]['mi_helps'])[:8]
+lines = [f"{names[k]} & {v['mi_helps']:.3f} & {v['spearman_helps']:+.2f} & {v['spearman_hurts']:+.2f} \\\\" for k, v in top]
+(OUT / 'tab_assoc.tex').write_text('\n'.join(lines) + '\n\\bottomrule\n')
+with open(OUT / 'numbers.tex', 'a') as f:
+    f.write(f"\\newcommand{{\\trLlama}}{{{pct(tf['gain model trained on Llama labels'])}}}\n\\newcommand{{\\trQwen}}{{{pct(tf['gain model trained on Qwen labels'])}}}\n"
+            f"\\newcommand{{\\trAlways}}{{{pct(tf['always retrieve (100%)'])}}}\n\\newcommand{{\\trPop}}{{{pct(tf['popularity threshold'])}}}\n\\newcommand{{\\trRho}}{{{tsp:.2f}}}\n")
+
+# budget choice by CV (src/budget_cv.py)
+bcv = json.loads((R / 'budget_cv.json').read_text())
+with open(OUT / 'numbers.tex', 'a') as f:
+    L, Q = bcv['llama'], bcv['qwen']
+    f.write(f"\\newcommand{{\\bcvPeakB}}{{{int(round(100 * L['cv_peak_budget']))}}}\n\\newcommand{{\\bcvPeak}}{{{pct(L['cv_peak_acc'])}}}\n"
+            f"\\newcommand{{\\bcvLo}}{{{int(round(100 * min(L['budgets_within_0.5pt_of_peak'])))}}}\n\\newcommand{{\\bcvHi}}{{{int(round(100 * max(L['budgets_within_0.5pt_of_peak'])))}}}\n"
+            f"\\newcommand{{\\bcvThirty}}{{{pct(L['cv_curve_mean'][3])}}}\n\\newcommand{{\\bcvNinety}}{{{pct(L['cv_curve_mean'][9])}}}\n"
+            f"\\newcommand{{\\bcvQLo}}{{{int(round(100 * min(Q['budgets_within_0.5pt_of_peak'])))}}}\n\\newcommand{{\\bcvQThirtyGap}}{{{100 * (Q['cv_peak_acc'] - Q['cv_curve_mean'][3]):.1f}}}\n")

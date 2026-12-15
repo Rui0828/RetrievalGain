@@ -1,0 +1,79 @@
+{
+ "popularity Q1": {
+  "n": 588,
+  "never": 0.17857142857142858,
+  "always": 0.3197278911564626,
+  "gain model, set C": 0.34523809523809523,
+  "gain model, set C share retrieved": 0.38945578231292516,
+  "gain model, set A": 0.3163265306122449,
+  "gain model, set A share retrieved": 0.5051020408163265,
+  "popularity threshold": 0.3197278911564626,
+  "popularity threshold share retrieved": 1.0
+ },
+ "popularity Q2": {
+  "n": 587,
+  "never": 0.13287904599659284,
+  "always": 0.252129471890971,
+  "gain model, set C": 0.26405451448040884,
+  "gain model, set C share retrieved": 0.3339011925042589,
+  "gain model, set A": 0.23168654173764908,
+  "gain model, set A share retrieved": 0.42589437819420783,
+  "popularity threshold": 0.19250425894378195,
+  "popularity threshold share retrieved": 0.45826235093696766
+ },
+ "popularity Q3": {
+  "n": 585,
+  "never": 0.20170940170940171,
+  "always": 0.28888888888888886,
+  "gain model, set C": 0.3128205128205128,
+  "gain model, set C share retrieved": 0.3162393162393162,
+  "gain model, set A": 0.28205128205128205,
+  "gain model, set A share retrieved": 0.3213675213675214,
+  "popularity threshold": 0.20170940170940171,
+  "popularity threshold share retrieved": 0.0
+ },
+ "popularity Q4": {
+  "n": 574,
+  "never": 0.26480836236933797,
+  "always": 0.29094076655052264,
+  "gain model, set C": 0.3588850174216028,
+  "gain model, set C share retrieved": 0.27177700348432055,
+  "gain model, set A": 0.29094076655052264,
+  "gain model, set A share retrieved": 0.18641114982578397,
+  "popularity threshold": 0.26480836236933797,
+  "popularity threshold share retrieved": 0.0
+ },
+ "popularity Q5": {
+  "n": 523,
+  "never": 0.6137667304015296,
+  "always": 0.42638623326959846,
+  "gain model, set C": 0.6309751434034416,
+  "gain model, set C share retrieved": 0.1739961759082218,
+  "gain model, set A": 0.6061185468451242,
+  "gain model, set A share retrieved": 0.028680688336520075,
+  "popularity threshold": 0.6137667304015296,
+  "popularity threshold share retrieved": 0.0
+ },
+ "subject page in top 3": {
+  "n": 728,
+  "never": 0.42857142857142855,
+  "always": 0.7939560439560439,
+  "gain model, set C": 0.7967032967032966,
+  "gain model, set C share retrieved": 0.8763736263736264,
+  "gain model, set A": 0.6744505494505495,
+  "gain model, set A share retrieved": 0.49725274725274726,
+  "popularity threshold": 0.5769230769230769,
+  "popularity threshold share retrieved": 0.25
+ },
+ "subject page not in top 3": {
+  "n": 2129,
+  "never": 0.217003287928605,
+  "always": 0.14889619539689997,
+  "gain model, set C": 0.2334429309534993,
+  "gain model, set C share retrieved": 0.10286519492719587,
+  "gain model, set A": 0.22545796148426492,
+  "gain model, set A share retrieved": 0.2325035227806482,
+  "popularity threshold": 0.2217003287928605,
+  "popularity threshold share retrieved": 0.31705025833724754
+ }
+}

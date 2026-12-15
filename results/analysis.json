@@ -1,0 +1,295 @@
+{
+ "acc_at_30_unshuffled": 0.3769688484424221,
+ "importance": {
+  "s_pop_raw": {
+   "drop_acc_at_30": 0.0017850892544627234,
+   "ci95": [
+    -5.2502625131256574e-05,
+    0.0037316240812040606
+   ]
+  },
+  "prop_code": {
+   "drop_acc_at_30": 0.005442772138606931,
+   "ci95": [
+    0.0012049352467623383,
+    0.008920196009800492
+   ]
+  },
+  "q_len": {
+   "drop_acc_at_30": -0.0003675183759187959,
+   "ci95": [
+    -0.0014915120756037801,
+    0.0005613405670283517
+   ]
+  },
+  "log_s_pop": {
+   "drop_acc_at_30": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  "pop_rank_in_relation": {
+   "drop_acc_at_30": 0.005530276513825692,
+   "ci95": [
+    0.00239761988099405,
+    0.008564053202660135
+   ]
+  },
+  "n_aliases": {
+   "drop_acc_at_30": 0.0002100105005250263,
+   "ci95": [
+    -0.00026295064753237664,
+    0.0009800490024501226
+   ]
+  },
+  "name_tokens": {
+   "drop_acc_at_30": 0.00024501225061253064,
+   "ci95": [
+    -0.0006672208610430521,
+    0.0011909345467273368
+   ]
+  },
+  "name_has_digit": {
+   "drop_acc_at_30": 1.7500875043752188e-05,
+   "ci95": [
+    0.0,
+    7.000350017500875e-05
+   ]
+  },
+  "name_has_paren": {
+   "drop_acc_at_30": 3.500175008750433e-05,
+   "ci95": [
+    -0.0020331641582079104,
+    0.0017338991949597483
+   ]
+  },
+  "name_ambiguity": {
+   "drop_acc_at_30": -0.00024501225061253064,
+   "ci95": [
+    -0.001400070003500175,
+    0.0009288589429471476
+   ]
+  },
+  "title_differs_from_name": {
+   "drop_acc_at_30": 0.0004550227511375568,
+   "ci95": [
+    -0.0008409170458522927,
+    0.0020314140707035355
+   ]
+  },
+  "wh_code": {
+   "drop_acc_at_30": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  "bm25_top1": {
+   "drop_acc_at_30": 0.005407770388519426,
+   "ci95": [
+    0.0023774938746937346,
+    0.00829585229261463
+   ]
+  },
+  "bm25_gap12": {
+   "drop_acc_at_30": 0.00012250612530626537,
+   "ci95": [
+    -0.000718848442422121,
+    0.0011944347217360879
+   ]
+  },
+  "bm25_mean10": {
+   "drop_acc_at_30": -0.00036751837591879593,
+   "ci95": [
+    -0.0016280189009450475,
+    0.0007704760238011903
+   ]
+  },
+  "bm25_top1_minus_mean": {
+   "drop_acc_at_30": 0.0004550227511375568,
+   "ci95": [
+    -0.0004379593979698985,
+    0.0013300665033251662
+   ]
+  },
+  "bm25_entropy10": {
+   "drop_acc_at_30": 8.750437521876094e-05,
+   "ci95": [
+    -0.0013300665033251662,
+    0.0016100805040252012
+   ]
+  },
+  "subj_in_top3_titles": {
+   "drop_acc_at_30": -0.0004200210010500525,
+   "ci95": [
+    -0.0011388694434721737,
+    0.0
+   ]
+  },
+  "wiki_title_in_top3": {
+   "drop_acc_at_30": 0.04025201260063003,
+   "ci95": [
+    0.03363186909345467,
+    0.048057840392019595
+   ]
+  },
+  "subj_mentions_top3": {
+   "drop_acc_at_30": 0.0068953447672383626,
+   "ci95": [
+    0.004437784389219461,
+    0.00957472873643682
+   ]
+  },
+  "[group] popularity": {
+   "drop_acc_at_30": 0.005530276513825692,
+   "ci95": [
+    0.00239761988099405,
+    0.008564053202660135
+   ]
+  },
+  "[group] subject name": {
+   "drop_acc_at_30": 0.0015925796289814494,
+   "ci95": [
+    -0.0012303115155757787,
+    0.003944259712985651
+   ]
+  },
+  "[group] question form": {
+   "drop_acc_at_30": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  "[group] retrieval evidence": {
+   "drop_acc_at_30": 0.07562128106405319,
+   "ci95": [
+    0.06824334966748337,
+    0.08289683234161709
+   ]
+  },
+  "[group] raw columns (set A)": {
+   "drop_acc_at_30": 0.0074553727686384325,
+   "ci95": [
+    0.0032805390269513486,
+    0.011139744487224365
+   ]
+  }
+ },
+ "cases": [
+  {
+   "kind": "retrieved, retrieval hurt",
+   "id": 2629754,
+   "question": "In what city was Ferenc Paragi born?",
+   "relation": "place of birth",
+   "s_pop": 147,
+   "gold": [
+    "Budapest",
+    "Buda Pest",
+    "Buda-Pest"
+   ],
+   "pred_gain": 0.668,
+   "wiki_title_in_top3": 1,
+   "bm25_top1_minus_mean": 4.33,
+   "answer_without": "Budapest",
+   "answer_with_bm25": "Not mentioned."
+  },
+  {
+   "kind": "retrieved, retrieval hurt",
+   "id": 2220035,
+   "question": "Who is the father of Riphath?",
+   "relation": "father",
+   "s_pop": 745,
+   "gold": [
+    "Gomer"
+   ],
+   "pred_gain": 0.659,
+   "wiki_title_in_top3": 1,
+   "bm25_top1_minus_mean": 3.15,
+   "answer_without": "Gomer.",
+   "answer_with_bm25": "Japheth"
+  },
+  {
+   "kind": "retrieved, retrieval hurt",
+   "id": 6243187,
+   "question": "Who is the father of Zhao Dezhao?",
+   "relation": "father",
+   "s_pop": 349,
+   "gold": [
+    "Emperor Taizu of Song",
+    "Tai Zu",
+    "Zhao Kuangyin"
+   ],
+   "pred_gain": 0.619,
+   "wiki_title_in_top3": 1,
+   "bm25_top1_minus_mean": 4.81,
+   "answer_without": "Zhao Kuangyin",
+   "answer_with_bm25": "Emperor Taizu"
+  },
+  {
+   "kind": "skipped, retrieval would help",
+   "id": 2072052,
+   "question": "Who is the author of Saint Young Men?",
+   "relation": "author",
+   "s_pop": 8222,
+   "gold": [
+    "Hikaru Nakamura"
+   ],
+   "pred_gain": -0.408,
+   "wiki_title_in_top3": 0,
+   "bm25_top1_minus_mean": 0.96,
+   "answer_without": "Hikaru Sugii",
+   "answer_with_bm25": "Hikaru Nakamura"
+  },
+  {
+   "kind": "skipped, retrieval would help",
+   "id": 285721,
+   "question": "Who was the director of The Myth?",
+   "relation": "director",
+   "s_pop": 8215,
+   "gold": [
+    "Stanley Tong"
+   ],
+   "pred_gain": -0.393,
+   "wiki_title_in_top3": 0,
+   "bm25_top1_minus_mean": 0.52,
+   "answer_without": "Dante Lam",
+   "answer_with_bm25": "Stanley Tong"
+  },
+  {
+   "kind": "skipped, retrieval would help",
+   "id": 336967,
+   "question": "What is the capital of Hyderabad State?",
+   "relation": "capital",
+   "s_pop": 24719,
+   "gold": [
+    "Hyderabad",
+    "City of Pearls",
+    "Hyderabad, India"
+   ],
+   "pred_gain": -0.28,
+   "wiki_title_in_top3": 0,
+   "bm25_top1_minus_mean": 0.65,
+   "answer_without": "Secunderabad",
+   "answer_with_bm25": "Hyderabad"
+  }
+ ],
+ "pattern": {
+  "retrieved_and_hurt": 30,
+  "skipped_and_would_help": 43,
+  "hurt_among_retrieved_by_title_match": {
+   "0": 0.0547945205479452,
+   "1": 0.02821316614420063
+  },
+  "help_missed_by_title_match": {
+   "0": 0.019895287958115182,
+   "1": 0.05555555555555555
+  },
+  "hurt_among_retrieved_by_popularity_tercile": {
+   "0": 0.01730103806228374,
+   "1": 0.03546099290780142,
+   "2": 0.05244755244755245
+  }
+ }
+}

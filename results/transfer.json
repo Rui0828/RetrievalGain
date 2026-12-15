@@ -1,0 +1,10 @@
+{
+ "qwen_test_acc30": {
+  "gain model trained on Llama labels": 0.3052152607630382,
+  "gain model trained on Qwen labels": 0.30976548827441375,
+  "popularity threshold": 0.22471123556177808,
+  "always retrieve (100%)": 0.2793139656982849,
+  "never": 0.17710885544277213
+ },
+ "spearman_of_scores": 0.8696768188848119
+}

@@ -1,0 +1,21 @@
+{
+ "settings_from_code": {
+  "gbm_max_iter": 300,
+  "test_bootstrap_resamples": 1000,
+  "importance_bootstrap_resamples": 200,
+  "importance_shuffles": 20,
+  "decision_budget": 0.3,
+  "cv_folds": 5,
+  "test_share_of_subjects": 0.2
+ },
+ "popularity_vs_subject_page_in_top3_train": {
+  "spearman": 0.026163260107515178,
+  "share_page_in_top3_by_popularity_quintile": [
+   0.2309,
+   0.2823,
+   0.2698,
+   0.2882,
+   0.2634
+  ]
+ }
+}

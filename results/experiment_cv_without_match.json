@@ -1,0 +1,208 @@
+{
+ "best_params": {
+  "A": {
+   "max_depth": "4",
+   "learning_rate": "0.03"
+  },
+  "B": {
+   "max_depth": "2",
+   "learning_rate": "0.03"
+  },
+  "C": {
+   "max_depth": "3",
+   "learning_rate": "0.03"
+  }
+ },
+ "cv": {
+  "never retrieve": {
+   "aubc": [
+    0.2812445223488168,
+    0.009652609922705231
+   ],
+   "acc_at_decision_budget": [
+    0.2812445223488168,
+    0.009652609922705236
+   ],
+   "auc_helps": [
+    0.5,
+    0.0
+   ]
+  },
+  "always retrieve": {
+   "aubc": [
+    0.33768624014022786,
+    0.010506129257487172
+   ],
+   "acc_at_decision_budget": [
+    0.33768624014022786,
+    0.01050612925748713
+   ],
+   "auc_helps": [
+    0.5,
+    0.0
+   ]
+  },
+  "random": {
+   "aubc": [
+    0.3072105808302127,
+    0.006074958426553736
+   ],
+   "acc_at_decision_budget": [
+    0.29333917616126204,
+    0.004992541759378122
+   ],
+   "auc_helps": [
+    0.47208120835937784,
+    0.006939389769567516
+   ]
+  },
+  "popularity threshold": {
+   "aubc": [
+    0.3381483547127719,
+    0.008178787389596124
+   ],
+   "acc_at_decision_budget": [
+    0.3329535495179667,
+    0.007082244995911268
+   ],
+   "auc_helps": [
+    0.6080373468968421,
+    0.013058535336437915
+   ]
+  },
+  "P(wrong without retrieval), set C": {
+   "aubc": [
+    0.31646880726635324,
+    0.00839696803901466
+   ],
+   "acc_at_decision_budget": [
+    0.2964066608238387,
+    0.010655854932073324
+   ],
+   "auc_helps": [
+    0.4274964213624205,
+    0.013668623197747065
+   ]
+  },
+  "gain model, set A": {
+   "aubc": [
+    0.35212333678591345,
+    0.00909490243450538
+   ],
+   "acc_at_decision_budget": [
+    0.35889570552147243,
+    0.00812171472079344
+   ],
+   "auc_helps": [
+    0.7280427323152929,
+    0.01533194910272255
+   ]
+  },
+  "gain model, set B": {
+   "aubc": [
+    0.35891960799936257,
+    0.006675575004452604
+   ],
+   "acc_at_decision_budget": [
+    0.3937773882559159,
+    0.007619095786380204
+   ],
+   "auc_helps": [
+    0.8524085518176401,
+    0.014493417365913698
+   ]
+  },
+  "gain model, set C": {
+   "aubc": [
+    0.3741614214006852,
+    0.006478054145877288
+   ],
+   "acc_at_decision_budget": [
+    0.4001752848378615,
+    0.008076666181929877
+   ],
+   "auc_helps": [
+    0.8801490524217982,
+    0.011479594911423363
+   ]
+  },
+  "gain model, set C without popularity": {
+   "aubc": [
+    0.37411361644490476,
+    0.006194373249336494
+   ],
+   "acc_at_decision_budget": [
+    0.3997370727432077,
+    0.008282092659020114
+   ],
+   "auc_helps": [
+    0.8806835382853653,
+    0.012661583619767035
+   ]
+  },
+  "gain model, set C without subject name": {
+   "aubc": [
+    0.373675404350251,
+    0.006316782218890522
+   ],
+   "acc_at_decision_budget": [
+    0.39842243645924624,
+    0.007823037132495981
+   ],
+   "auc_helps": [
+    0.8786505820110457,
+    0.01581959238101187
+   ]
+  },
+  "gain model, set C without question form": {
+   "aubc": [
+    0.3740976814596446,
+    0.00649024291182967
+   ],
+   "acc_at_decision_budget": [
+    0.40026292725679224,
+    0.008346761402846016
+   ],
+   "auc_helps": [
+    0.8797796734638512,
+    0.011996436059844597
+   ]
+  },
+  "gain model, set C without retrieval evidence": {
+   "aubc": [
+    0.35516691897059993,
+    0.009373603550089525
+   ],
+   "acc_at_decision_budget": [
+    0.36529360210341805,
+    0.008865540788436476
+   ],
+   "auc_helps": [
+    0.765063517935455,
+    0.01494474823526564
+   ]
+  }
+ },
+ "features_C": [
+  "s_pop_raw",
+  "prop_code",
+  "q_len",
+  "log_s_pop",
+  "pop_rank_in_relation",
+  "n_aliases",
+  "name_tokens",
+  "name_has_digit",
+  "name_has_paren",
+  "name_ambiguity",
+  "title_differs_from_name",
+  "wh_code",
+  "bm25_top1",
+  "bm25_gap12",
+  "bm25_mean10",
+  "bm25_top1_minus_mean",
+  "bm25_entropy10",
+  "subj_in_top3_titles",
+  "wiki_title_in_top3",
+  "subj_mentions_top3"
+ ]
+}

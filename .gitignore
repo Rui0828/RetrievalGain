@@ -1,0 +1,20 @@
+# not part of the project code
+*.pptx
+status.md
+probe/
+ret/
+tools/
+data/drgym/
+data/llmjudge/
+figures/
+paper/*
+!paper/make_numbers.py
+!paper/generated/
+!paper/figures/
+paper/figures/*
+!paper/figures/budget.pdf
+!paper/figures/composition.pdf
+!paper/figures/eda_effects.pdf
+.venv/
+__pycache__/
+*.pyc
