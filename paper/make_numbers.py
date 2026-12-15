@@ -73,7 +73,7 @@ M['DECISIONPCT'] = str(int(100 * ex['decision_budget']))
 # Table: main results
 rows = [('Never retrieve', 'never retrieve'), ('Always retrieve', 'always retrieve'), ('Random', 'random'),
         ('Popularity threshold', 'popularity threshold'), ('Need classifier', 'P(wrong without retrieval), set C'), None,
-        ('Gain model, set A', 'gain model, set A'), ('Gain model, set B', 'gain model, set B'), ('\\textbf{Gain model, set C}', 'gain model, set C')]
+        ('\\textbf{Gain model (ours)}', 'gain model, set C')]
 cand = [k for _, k in [r for r in rows if r]]
 bt = max(T[k]['acc_at_decision_budget'] for k in cand); bc = max(CV[k]['acc_at_decision_budget'][0] for k in cand)
 ba = max(T[k]['aubc'] for k in cand); bq = max(qw['test'][k]['acc_at_decision_budget'] for k in cand)
@@ -96,6 +96,24 @@ for r in rows:
                  f"{B(qw['test'][k]['acc_at_decision_budget'], bq, pct(qw['test'][k]['acc_at_decision_budget']))} \\\\")
 (OUT / 'tab_main.tex').write_text('\n'.join(lines) + '\n\\bottomrule\n')
 
+# Table: feature ablation (same learner, split and tuning; only the feature set changes)
+arows = [('\\textbf{Gain model (ours)}', 'gain model, set C'), None,
+         ('raw columns only', 'gain model, set A'), ('top-5 by MI', 'gain model, set B'), None,
+         ('w/o retrieval evidence', 'gain model, set C without retrieval evidence'), ('w/o popularity', 'gain model, set C without popularity'),
+         ('w/o subject name', 'gain model, set C without subject name'), ('w/o question form', 'gain model, set C without question form')]
+acand = [k for _, k in [r for r in arows if r]]
+abc = max(round(100 * CV[k]['acc_at_decision_budget'][0], 1) for k in acand); abt = max(round(100 * T[k]['acc_at_decision_budget'], 1) for k in acand)
+aba = max(round(100 * T[k]['aubc'], 1) for k in acand)
+Bv = lambda v, b: f'\\textbf{{{v:.1f}}}' if round(v, 1) == b else f'{v:.1f}'
+alines = []
+for r in arows:
+    if r is None:
+        alines.append('\\cmidrule(lr){1-4}'); continue
+    n, k = r
+    alines.append(f"{n} & {Bv(100 * CV[k]['acc_at_decision_budget'][0], abc)} {{\\tiny$\\pm${pct(CV[k]['acc_at_decision_budget'][1])}}} & "
+                  f"{Bv(100 * T[k]['acc_at_decision_budget'], abt)} & {Bv(100 * T[k]['aubc'], aba)} \\\\")
+(OUT / 'tab_ablation.tex').write_text('\n'.join(alines) + '\n\\bottomrule\n')
+
 # Table: feature importance (every feature of the final model)
 names = {'s_pop_raw': 'subject page views', 'prop_code': 'relation type', 'q_len': 'question length', 'log_s_pop': 'log page views',
          'pop_rank_in_relation': 'popularity rank in relation', 'n_aliases': 'number of aliases', 'name_tokens': 'name length',
@@ -109,22 +127,32 @@ grp = {f: g for g, cols in {'raw': ['s_pop_raw', 'prop_code', 'q_len'], 'popular
        'question': ['wh_code'], 'retrieval': ['bm25_top1', 'bm25_gap12', 'bm25_mean10', 'bm25_top1_minus_mean', 'bm25_entropy10',
        'subj_in_top3_titles', 'wiki_title_in_top3', 'subj_mentions_top3']}.items() for f in cols}
 feat = sorted([(k, v) for k, v in imp.items() if not k.startswith('[group]')], key=lambda kv: -kv[1]['drop_acc_at_30'])
-lines = [f"{names[k]} & {grp[k]} & {100 * v['drop_acc_at_30']:+.2f} & [{100 * v['ci95'][0]:+.2f}, {100 * v['ci95'][1]:+.2f}] \\\\" for k, v in feat]
+def imp_row(k, v):
+    d, lo, hi = 100 * v['drop_acc_at_30'], 100 * v['ci95'][0], 100 * v['ci95'][1]
+    cells = [names[k], grp[k], f'${d:+.2f}$', f'[${lo:+.2f}$, ${hi:+.2f}$]']
+    if round(lo, 2) > 0:   # the 95% interval excludes zero
+        cells = [f'\\textbf{{{c}}}' if i < 2 else f'\\textbf{{\\boldmath{c}}}' for i, c in enumerate(cells)]
+    return ' & '.join(cells) + ' \\\\'
+lines = [imp_row(k, v) for k, v in feat]
 (OUT / 'tab_importance.tex').write_text('\n'.join(lines) + '\n\\bottomrule\n')
 
 # Table: error cases
 cases = an['cases']
 esc = lambda s: s.replace('&', '\\&').replace('_', '\\_').replace('%', '\\%')
 lines = []
+ok = lambda out, gold: any(g.lower() in out.lower() for g in gold)   # PopQA's rule, as in src/evaluate.py
+mark = lambda out, gold: esc(out.strip()) + (' \\checkmark' if ok(out, gold) else ' $\\times$')
 for c in cases[:2] + cases[3:5]:
-    lines.append(f"{esc(c['question'])} & {c['s_pop']:,} & {c['wiki_title_in_top3']} & {c['pred_gain']:+.2f} & {esc(c['answer_without'])} & {esc(c['answer_with_bm25'])} & {esc(c['gold'][0])} \\\\")
-(OUT / 'tab_cases.tex').write_text('\n'.join(lines[:2]) + '\n\\cmidrule(lr){1-7}\n' + '\n'.join(lines[2:]) + '\n\\bottomrule\n')
+    obs = int(ok(c['answer_with_bm25'], c['gold'])) - int(ok(c['answer_without'], c['gold']))
+    lines.append(f"{esc(c['question'])} & {c['s_pop']:,} & {'yes' if c['wiki_title_in_top3'] else 'no'} & ${c['pred_gain']:+.2f}$ & ${obs:+d}$ & "
+                 f"{mark(c['answer_without'], c['gold'])} & {mark(c['answer_with_bm25'], c['gold'])} & {esc(c['gold'][0])} \\\\")
+(OUT / 'tab_cases.tex').write_text('\n'.join(lines[:2]) + '\n\\cmidrule(lr){1-8}\n' + '\n'.join(lines[2:]) + '\n\\bottomrule\n')
 
 # Figure: accuracy against the retrieval budget on the test split
 plt.rcParams.update({'font.family': 'serif', 'font.serif': ['Times New Roman', 'Times', 'DejaVu Serif'], 'font.size': 8,
                      'axes.spines.top': False, 'axes.spines.right': False, 'axes.linewidth': 0.6})
 fig, ax = plt.subplots(figsize=(3.2, 2.0)); xb = np.arange(0, 101, 10)
-for k, lab, col, ls in (('gain model, set C', 'gain model, set C', '#1F7A72', '-'), ('gain model, set A', 'gain model, set A', '#7FB8B1', '-'),
+for k, lab, col, ls in (('gain model, set C', 'gain model (ours)', '#1F7A72', '-'), ('gain model, set A', 'raw columns only', '#7FB8B1', '-'),
                         ('popularity threshold', 'popularity threshold', '#B85C12', '-'), ('P(wrong without retrieval), set C', 'need classifier', '#262A30', '--'),
                         ('random', 'random', '#9A9EA5', ':')):
     ax.plot(xb, 100 * np.array(T[k]['curve']), color=col, ls=ls, lw=1.2, label=lab, marker='o', ms=2)
@@ -160,7 +188,7 @@ with open(OUT / 'numbers.tex', 'a') as f:
 # Figure: composition of the selected questions at the 30% budget
 fig, ax = plt.subplots(figsize=(3.2, 1.35))
 cats = [('helps', '#1F7A72'), ('both correct', '#C9CCD1'), ('neither', '#8E939B'), ('hurts', '#B85C12')]
-rowsf = [('gain model', 'gain model'), ('popularity threshold', 'popularity'), ('need classifier', 'need classifier'), ('all test questions', 'all questions')]
+rowsf = [('gain model', 'gain model (ours)'), ('popularity threshold', 'popularity'), ('need classifier', 'need classifier'), ('all test questions', 'all questions')]
 for yi, (k, lab) in enumerate(rowsf):
     left = 0
     for cname, col in cats:
