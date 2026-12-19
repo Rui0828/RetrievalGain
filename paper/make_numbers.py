@@ -101,6 +101,7 @@ arows = [('\\textbf{Gain model (ours)}', 'gain model, set C'), None,
          ('raw columns only', 'gain model, set A'), ('top-5 by MI', 'gain model, set B'), None,
          ('w/o retrieval evidence', 'gain model, set C without retrieval evidence'), ('w/o popularity', 'gain model, set C without popularity'),
          ('w/o subject name', 'gain model, set C without subject name'), ('w/o question form', 'gain model, set C without question form')]
+jc = json.loads((R / 'judge_checks.json').read_text())
 acand = [k for _, k in [r for r in arows if r]]
 abc = max(round(100 * CV[k]['acc_at_decision_budget'][0], 1) for k in acand); abt = max(round(100 * T[k]['acc_at_decision_budget'], 1) for k in acand)
 aba = max(round(100 * T[k]['aubc'], 1) for k in acand)
@@ -112,7 +113,35 @@ for r in arows:
     n, k = r
     alines.append(f"{n} & {Bv(100 * CV[k]['acc_at_decision_budget'][0], abc)} {{\\tiny$\\pm${pct(CV[k]['acc_at_decision_budget'][1])}}} & "
                   f"{Bv(100 * T[k]['acc_at_decision_budget'], abt)} & {Bv(100 * T[k]['aubc'], aba)} \\\\")
+alt = [('three-class classifier', jc['learners']['three-class']), ('S-learner', jc['learners']['S-learner'])]
+abc = max([abc] + [round(100 * v['cv_acc30'][0], 1) for _, v in alt]); abt = max([abt] + [round(100 * v['test_acc30'], 1) for _, v in alt])
+aba = max([aba] + [round(100 * v['test_aubc'], 1) for _, v in alt])
+alines = []
+for r in arows:
+    if r is None:
+        alines.append('\\cmidrule(lr){1-4}'); continue
+    n, k = r
+    alines.append(f"{n} & {Bv(100 * CV[k]['acc_at_decision_budget'][0], abc)} {{\\tiny$\\pm${pct(CV[k]['acc_at_decision_budget'][1])}}} & "
+                  f"{Bv(100 * T[k]['acc_at_decision_budget'], abt)} & {Bv(100 * T[k]['aubc'], aba)} \\\\")
+alines.append('\\cmidrule(lr){1-4}')
+for n, v in alt:
+    alines.append(f"{n} & {Bv(100 * v['cv_acc30'][0], abc)} {{\\tiny$\\pm${pct(v['cv_acc30'][1])}}} & {Bv(100 * v['test_acc30'], abt)} & {Bv(100 * v['test_aubc'], aba)} \\\\")
 (OUT / 'tab_ablation.tex').write_text('\n'.join(alines) + '\n\\bottomrule\n')
+# macros from the reviewer checks (src/judge_checks.py)
+J = {'needAucCV': f"{jc['need_auc_own_label']['cv'][0]:.2f}", 'needAucTest': f"{jc['need_auc_own_label']['test']:.2f}",
+     'topkSpread': f"{100 * (max(v[0] for v in jc['topk_cv_acc30'].values()) - min(v[0] for v in jc['topk_cv_acc30'].values())):.1f}",
+     'iterSpread': f"{100 * (max(v[0] for v in jc['iterations_cv_acc30'].values()) - min(v[0] for v in jc['iterations_cv_acc30'].values())):.1f}",
+     'foldStd': pct(jc['folds_cv_acc30']['5'][1]), 'cvTenFold': pct(jc['folds_cv_acc30']['10'][0]),
+     'fbTrAlwaysB': pct(jc['fallback_train']['always_before']), 'fbTrAlwaysA': pct(jc['fallback_train']['always_after']),
+     'fbTrPolB': pct(jc['fallback_train']['policy_oof_before']), 'fbTrPolA': pct(jc['fallback_train']['policy_oof_after']),
+     'rhoPopPage': f"{jc['spearman_train']['log_pop_vs_page_in_top3']:.2f}",
+     'ciLowMin': f"{min(v['ci95'][0] for v in jc['gain_minus_pop_by_budget'].values()):+.1f}",
+     'impRel': pct(imp['prop_code']['drop_acc_at_30']), 'impRelCI': pp(imp['prop_code']['ci95']),
+     'miFifth': f"{sorted((v['mi_helps'] for v in eda['feature_association'].values()), reverse=True)[4]:.3f}",
+     'rhoTitleHelps': f"{eda['feature_association']['wiki_title_in_top3']['spearman_helps']:.2f}",
+     'tokCutPct': (lambda cc: f"{100 * 0.7 * cc['prompt_tokens_saved_per_skipped_question'] / cc['prompt_tokens_with_passages']:.0f}")(json.loads((R / 'extra.json').read_text())['cost'])}
+with open(OUT / 'numbers.tex', 'a') as f:
+    f.write(''.join(f'\\newcommand{{\\{k}}}{{{v}}}\n' for k, v in J.items()))
 
 # Table: feature importance (every feature of the final model)
 names = {'s_pop_raw': 'subject page views', 'prop_code': 'relation type', 'q_len': 'question length', 'log_s_pop': 'log page views',
