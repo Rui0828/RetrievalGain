@@ -143,6 +143,12 @@ J = {'needAucCV': f"{jc['need_auc_own_label']['cv'][0]:.2f}", 'needAucTest': f"{
      'ablRetDrop': f"{100 * (T['gain model, set C']['acc_at_decision_budget'] - T['gain model, set C without retrieval evidence']['acc_at_decision_budget']):.1f}",
      'refAlwaysTestGain': (lambda r: f"{100 * (r['always_retrieve_test_with_fallback'] - T['always retrieve']['acc_at_decision_budget']):.1f}")(json.loads((R / 'extra.json').read_text())['refusal_fallback']),
      'refPolicyTestGain': (lambda r: f"{100 * (r['policy_test_acc30_with_fallback'] - r['policy_test_acc30']):.1f}")(json.loads((R / 'extra.json').read_text())['refusal_fallback']),
+     **(lambda ec: {'errHurtN': str(ec['retrieved_hurt']['n']), 'errHurtPage': str(ec['retrieved_hurt']['page_in_top3']), 'errHurtRef': str(ec['retrieved_hurt']['refusal']),
+        'errMissN': str(ec['skipped_would_help']['n']), 'errMissPage': str(ec['skipped_would_help']['page_in_top3']),
+        'errMissPopHigh': str(ec['skipped_would_help']['popularity_tercile_counts_low_mid_high'][2]),
+        'fbExtraPct': f"{100 * ec['fallback_extra_calls_share_of_retrieved']:.1f}"})(json.loads((R / 'error_categories.json').read_text())),
+     'impPopQ': (lambda F: f"{imp['[group] popularity']['drop_acc_at_30'] * (F.split == 'test').sum():.0f}")(pd.read_parquet(R.parent / 'data/features.parquet')),
+     'subjPerFold': (lambda F: f"{F[F.split == 'train'].subj_id.nunique() / 5:,.0f}")(pd.read_parquet(R.parent / 'data/features.parquet')),
      'tokCutPct': (lambda cc: f"{100 * 0.7 * cc['prompt_tokens_saved_per_skipped_question'] / cc['prompt_tokens_with_passages']:.0f}")(json.loads((R / 'extra.json').read_text())['cost'])}
 with open(OUT / 'numbers.tex', 'a') as f:
     f.write(''.join(f'\\newcommand{{\\{k}}}{{{v}}}\n' for k, v in J.items()))

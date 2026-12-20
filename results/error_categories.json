@@ -1,0 +1,19 @@
+{
+ "fallback_extra_calls_share_of_retrieved": 0.06534422403733955,
+ "n_retrieved": 857,
+ "retrieved_hurt": {
+  "n": 30,
+  "refusal": 6,
+  "page_in_top3": 18,
+  "non_refusal_page_in_top3": 14
+ },
+ "skipped_would_help": {
+  "n": 43,
+  "page_in_top3": 5,
+  "popularity_tercile_counts_low_mid_high": [
+   9,
+   10,
+   24
+  ]
+ }
+}
