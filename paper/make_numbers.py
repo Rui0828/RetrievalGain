@@ -76,7 +76,7 @@ rows = [('Never retrieve', 'never retrieve'), ('Always retrieve', 'always retrie
         ('\\textbf{Gain model (ours)}', 'gain model, set C')]
 cand = [k for _, k in [r for r in rows if r]]
 bt = max(T[k]['acc_at_decision_budget'] for k in cand); bc = max(CV[k]['acc_at_decision_budget'][0] for k in cand)
-ba = max(T[k]['aubc'] for k in cand); bq = max(qw['test'][k]['acc_at_decision_budget'] for k in cand)
+ba = max(T[k]['aubc'] for k in cand); bq = max(qw['test'][k]['acc_at_decision_budget'] for k in cand); bqc = max(qw['cv'][k]['acc_at_decision_budget'][0] for k in cand)
 bh = max(T[k]['auc_helps'] for k in cand)
 B = lambda v, b, s: f'\\textbf{{{s}}}' if abs(v - b) < 1e-12 else s
 def auc_cell(k):
@@ -88,11 +88,12 @@ def auc_cell(k):
 lines = []
 for r in rows:
     if r is None:
-        lines.append('\\cmidrule(lr){1-6}'); continue
+        lines.append('\\cmidrule(lr){1-7}'); continue
     n, k = r
     lines.append(f"{n} & {B(CV[k]['acc_at_decision_budget'][0], bc, pct(CV[k]['acc_at_decision_budget'][0]))} {{\\tiny$\\pm${pct(CV[k]['acc_at_decision_budget'][1])}}} & "
                  f"{B(T[k]['acc_at_decision_budget'], bt, pct(T[k]['acc_at_decision_budget']))} & {B(T[k]['aubc'], ba, pct(T[k]['aubc']))} & "
                  f"{auc_cell(k)} & "
+                 f"{B(qw['cv'][k]['acc_at_decision_budget'][0], bqc, pct(qw['cv'][k]['acc_at_decision_budget'][0]))} {{\\tiny$\\pm${pct(qw['cv'][k]['acc_at_decision_budget'][1])}}} & "
                  f"{B(qw['test'][k]['acc_at_decision_budget'], bq, pct(qw['test'][k]['acc_at_decision_budget']))} \\\\")
 (OUT / 'tab_main.tex').write_text('\n'.join(lines) + '\n\\bottomrule\n')
 
