@@ -270,7 +270,7 @@ with open(OUT / 'numbers.tex', 'a') as f:
     f.write(''.join(f'\\newcommand{{\\{k}}}{{{v}}}\n' for k, v in M2.items()))
 
 # Figure: composition of the selected questions at the 30% budget
-fig, ax = plt.subplots(figsize=(3.2, 1.35))
+fig, ax = plt.subplots(figsize=(3.77, 1.35))
 cats = [('helps', '#1F7A72'), ('both correct', '#C9CCD1'), ('neither', '#8E939B'), ('hurts', '#B85C12')]
 rowsf = [('gain model', 'gain model (ours)'), ('popularity threshold', 'popularity'), ('need classifier', 'need classifier'), ('all test questions', 'all questions')]
 for yi, (k, lab) in enumerate(rowsf):
