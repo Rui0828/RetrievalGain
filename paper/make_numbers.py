@@ -85,13 +85,21 @@ def auc_cell(k):
     return B(T[k]['auc_helps'], bh, f"{T[k]['auc_helps']:.2f}")
 
 
+jc2 = json.loads((R / 'judge_checks2.json').read_text())['test_gap_ours_minus']
+def gap_cell(k):
+    if k not in jc2:
+        return ''
+    g = jc2[k]
+    return f"${g['diff']:+.1f}$ {{\\tiny[${g['ci95'][0]:+.1f}$, ${g['ci95'][1]:+.1f}$]}}"
+
+
 lines = []
 for r in rows:
     if r is None:
-        lines.append('\\cmidrule(lr){1-7}'); continue
+        lines.append('\\cmidrule(lr){1-8}'); continue
     n, k = r
     lines.append(f"{n} & {B(CV[k]['acc_at_decision_budget'][0], bc, pct(CV[k]['acc_at_decision_budget'][0]))} {{\\tiny$\\pm${pct(CV[k]['acc_at_decision_budget'][1])}}} & "
-                 f"{B(T[k]['acc_at_decision_budget'], bt, pct(T[k]['acc_at_decision_budget']))} & {B(T[k]['aubc'], ba, pct(T[k]['aubc']))} & "
+                 f"{B(T[k]['acc_at_decision_budget'], bt, pct(T[k]['acc_at_decision_budget']))} & {gap_cell(k)} & {B(T[k]['aubc'], ba, pct(T[k]['aubc']))} & "
                  f"{auc_cell(k)} & "
                  f"{B(qw['cv'][k]['acc_at_decision_budget'][0], bqc, pct(qw['cv'][k]['acc_at_decision_budget'][0]))} {{\\tiny$\\pm${pct(qw['cv'][k]['acc_at_decision_budget'][1])}}} & "
                  f"{B(qw['test'][k]['acc_at_decision_budget'], bq, pct(qw['test'][k]['acc_at_decision_budget']))} \\\\")
@@ -110,23 +118,23 @@ Bv = lambda v, b: f'\\textbf{{{v:.1f}}}' if round(v, 1) == b else f'{v:.1f}'
 alines = []
 for r in arows:
     if r is None:
-        alines.append('\\cmidrule(lr){1-4}'); continue
+        alines.append('\\cmidrule(lr){1-5}'); continue
     n, k = r
     alines.append(f"{n} & {Bv(100 * CV[k]['acc_at_decision_budget'][0], abc)} {{\\tiny$\\pm${pct(CV[k]['acc_at_decision_budget'][1])}}} & "
-                  f"{Bv(100 * T[k]['acc_at_decision_budget'], abt)} & {Bv(100 * T[k]['aubc'], aba)} \\\\")
-alt = [('three-class classifier', jc['learners']['three-class']), ('S-learner', jc['learners']['S-learner'])]
-abc = max([abc] + [round(100 * v['cv_acc30'][0], 1) for _, v in alt]); abt = max([abt] + [round(100 * v['test_acc30'], 1) for _, v in alt])
-aba = max([aba] + [round(100 * v['test_aubc'], 1) for _, v in alt])
+                  f"{Bv(100 * T[k]['acc_at_decision_budget'], abt)} & {gap_cell(k)} & {Bv(100 * T[k]['aubc'], aba)} \\\\")
+alt = [('three-class classifier', jc['learners']['three-class'], 'three-class'), ('S-learner', jc['learners']['S-learner'], 'S-learner')]
+abc = max([abc] + [round(100 * v['cv_acc30'][0], 1) for _, v, _ in alt]); abt = max([abt] + [round(100 * v['test_acc30'], 1) for _, v, _ in alt])
+aba = max([aba] + [round(100 * v['test_aubc'], 1) for _, v, _ in alt])
 alines = []
 for r in arows:
     if r is None:
-        alines.append('\\cmidrule(lr){1-4}'); continue
+        alines.append('\\cmidrule(lr){1-5}'); continue
     n, k = r
     alines.append(f"{n} & {Bv(100 * CV[k]['acc_at_decision_budget'][0], abc)} {{\\tiny$\\pm${pct(CV[k]['acc_at_decision_budget'][1])}}} & "
-                  f"{Bv(100 * T[k]['acc_at_decision_budget'], abt)} & {Bv(100 * T[k]['aubc'], aba)} \\\\")
-alines.append('\\cmidrule(lr){1-4}')
-for n, v in alt:
-    alines.append(f"{n} & {Bv(100 * v['cv_acc30'][0], abc)} {{\\tiny$\\pm${pct(v['cv_acc30'][1])}}} & {Bv(100 * v['test_acc30'], abt)} & {Bv(100 * v['test_aubc'], aba)} \\\\")
+                  f"{Bv(100 * T[k]['acc_at_decision_budget'], abt)} & {gap_cell(k)} & {Bv(100 * T[k]['aubc'], aba)} \\\\")
+alines.append('\\cmidrule(lr){1-5}')
+for n, v, key in alt:
+    alines.append(f"{n} & {Bv(100 * v['cv_acc30'][0], abc)} {{\\tiny$\\pm${pct(v['cv_acc30'][1])}}} & {Bv(100 * v['test_acc30'], abt)} & {gap_cell(key)} & {Bv(100 * v['test_aubc'], aba)} \\\\")
 (OUT / 'tab_ablation.tex').write_text('\n'.join(alines) + '\n\\bottomrule\n')
 # macros from the reviewer checks (src/judge_checks.py)
 J = {'needAucCV': f"{jc['need_auc_own_label']['cv'][0]:.2f}", 'needAucTest': f"{jc['need_auc_own_label']['test']:.2f}",
@@ -150,6 +158,14 @@ J = {'needAucCV': f"{jc['need_auc_own_label']['cv'][0]:.2f}", 'needAucTest': f"{
         'fbExtraPct': f"{100 * ec['fallback_extra_calls_share_of_retrieved']:.1f}"})(json.loads((R / 'error_categories.json').read_text())),
      'impPopQ': (lambda F: f"{imp['[group] popularity']['drop_acc_at_30'] * (F.split == 'test').sum():.0f}")(pd.read_parquet(R.parent / 'data/features.parquet')),
      'subjPerFold': (lambda F: f"{F[F.split == 'train'].subj_id.nunique() / 5:,.0f}")(pd.read_parquet(R.parent / 'data/features.parquet')),
+     **(lambda J2: {'foldGapPop': f"{J2['cv_fold_gaps']['gain_minus_pop']['mean']:.1f}", 'foldGapPopSd': f"{J2['cv_fold_gaps']['gain_minus_pop']['std']:.1f}",
+        'foldGapNeed': f"{J2['cv_fold_gaps']['gain_minus_need']['mean']:.1f}", 'foldGapNeedSd': f"{J2['cv_fold_gaps']['gain_minus_need']['std']:.1f}",
+        'foldPosPop': str(J2['cv_fold_gaps']['gain_minus_pop']['n_positive']), 'foldPosNeed': str(J2['cv_fold_gaps']['gain_minus_need']['n_positive']),
+        'relN': str(J2['relation_slices']['n_relations']), 'relBest': str(J2['relation_slices']['gain_best_or_tied']),
+        'relBeatAlways': str(J2['relation_slices']['gain_beats_always']),
+        'hFourRho': f"{min(J2['h4_spearman_with_page_in_top3'].values()):.2f}",
+        'promptWords': f"{J2['prompt_words_with_passages']['mean']:.0f}", 'promptWordsSd': f"{J2['prompt_words_with_passages']['std']:.0f}"})(json.loads((R / 'judge_checks2.json').read_text())),
+     'impName': pct(imp['[group] subject name']['drop_acc_at_30']), 'impNameCI': pp(imp['[group] subject name']['ci95']),
      'tokCutPct': (lambda cc: f"{100 * 0.7 * cc['prompt_tokens_saved_per_skipped_question'] / cc['prompt_tokens_with_passages']:.0f}")(json.loads((R / 'extra.json').read_text())['cost'])}
 with open(OUT / 'numbers.tex', 'a') as f:
     f.write(''.join(f'\\newcommand{{\\{k}}}{{{v}}}\n' for k, v in J.items()))

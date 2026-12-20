@@ -1,0 +1,271 @@
+{
+ "test_gap_ours_minus": {
+  "never retrieve": {
+   "diff": 10.605530276513827,
+   "ci95": [
+    9.415470773538678,
+    11.795589779488974
+   ]
+  },
+  "always retrieve": {
+   "diff": 6.3703185159257965,
+   "ci95": [
+    5.319390969548478,
+    7.456247812390619
+   ]
+  },
+  "random": {
+   "diff": 10.815540777038853,
+   "ci95": [
+    9.625481274063704,
+    11.936471823591178
+   ]
+  },
+  "popularity threshold": {
+   "diff": 6.47532376618831,
+   "ci95": [
+    5.425271263563179,
+    7.490374518725937
+   ]
+  },
+  "P(wrong without retrieval), set C": {
+   "diff": 9.415470773538678,
+   "ci95": [
+    8.190409520476024,
+    10.571403570178509
+   ]
+  },
+  "gain model, set A": {
+   "diff": 3.710185509275464,
+   "ci95": [
+    2.905145257262863,
+    4.515225761288065
+   ]
+  },
+  "gain model, set B": {
+   "diff": 0.4900245012250612,
+   "ci95": [
+    0.03500175008750438,
+    0.9450472523626182
+   ]
+  },
+  "gain model, set C without popularity": {
+   "diff": -0.03500175008750438,
+   "ci95": [
+    -0.280014000700035,
+    0.21001050052502626
+   ]
+  },
+  "gain model, set C without subject name": {
+   "diff": 0.03500175008750438,
+   "ci95": [
+    -0.21001050052502626,
+    0.280014000700035
+   ]
+  },
+  "gain model, set C without question form": {
+   "diff": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  "gain model, set C without retrieval evidence": {
+   "diff": 3.2901645082254114,
+   "ci95": [
+    2.5192509625481274,
+    4.0602030101505076
+   ]
+  },
+  "three-class": {
+   "diff": -0.280014000700035,
+   "ci95": [
+    -0.6650332516625832,
+    0.10500525026251313
+   ]
+  },
+  "S-learner": {
+   "diff": 0.280014000700035,
+   "ci95": [
+    -0.07000350017500875,
+    0.6650332516625832
+   ]
+  }
+ },
+ "cv_fold_gaps": {
+  "gain_minus_pop": {
+   "per_fold": [
+    6.97,
+    6.27,
+    6.31,
+    6.66,
+    7.41
+   ],
+   "mean": 6.722173531989485,
+   "std": 0.4766249055627972,
+   "n_positive": 5
+  },
+  "gain_minus_need": {
+   "per_fold": [
+    10.12,
+    9.55,
+    10.12,
+    10.17,
+    11.92
+   ],
+   "mean": 10.37686240140228,
+   "std": 0.8988156298501998,
+   "n_positive": 5
+  }
+ },
+ "relation_slices": {
+  "n_relations": 16,
+  "gain_best_or_tied": 16,
+  "gain_beats_always": 15,
+  "gain_beats_pop": 16,
+  "table": {
+   "author": {
+    "never retrieve": 21.5,
+    "always retrieve": 24.6,
+    "popularity threshold": 28.6,
+    "P(wrong without retrieval), set C": 23.1,
+    "gain model, set A": 28.0,
+    "gain model, set C": 32.3
+   },
+   "capital": {
+    "never retrieve": 78.3,
+    "always retrieve": 80.0,
+    "popularity threshold": 78.3,
+    "P(wrong without retrieval), set C": 78.3,
+    "gain model, set A": 81.7,
+    "gain model, set C": 82.5
+   },
+   "capital of": {
+    "never retrieve": 53.4,
+    "always retrieve": 57.5,
+    "popularity threshold": 54.8,
+    "P(wrong without retrieval), set C": 53.4,
+    "gain model, set A": 56.2,
+    "gain model, set C": 61.6
+   },
+   "color": {
+    "never retrieve": 60.0,
+    "always retrieve": 80.0,
+    "popularity threshold": 60.0,
+    "P(wrong without retrieval), set C": 60.0,
+    "gain model, set A": 80.0,
+    "gain model, set C": 80.0
+   },
+   "composer": {
+    "never retrieve": 18.9,
+    "always retrieve": 25.5,
+    "popularity threshold": 22.4,
+    "P(wrong without retrieval), set C": 20.4,
+    "gain model, set A": 25.5,
+    "gain model, set C": 32.7
+   },
+   "country": {
+    "never retrieve": 69.3,
+    "always retrieve": 63.9,
+    "popularity threshold": 63.9,
+    "P(wrong without retrieval), set C": 69.3,
+    "gain model, set A": 69.3,
+    "gain model, set C": 71.7
+   },
+   "director": {
+    "never retrieve": 13.8,
+    "always retrieve": 14.6,
+    "popularity threshold": 16.6,
+    "P(wrong without retrieval), set C": 15.3,
+    "gain model, set A": 17.6,
+    "gain model, set C": 22.0
+   },
+   "father": {
+    "never retrieve": 42.4,
+    "always retrieve": 54.2,
+    "popularity threshold": 47.5,
+    "P(wrong without retrieval), set C": 42.4,
+    "gain model, set A": 58.5,
+    "gain model, set C": 60.2
+   },
+   "genre": {
+    "never retrieve": 22.5,
+    "always retrieve": 20.0,
+    "popularity threshold": 23.9,
+    "P(wrong without retrieval), set C": 22.3,
+    "gain model, set A": 24.2,
+    "gain model, set C": 27.9
+   },
+   "mother": {
+    "never retrieve": 31.8,
+    "always retrieve": 45.5,
+    "popularity threshold": 31.8,
+    "P(wrong without retrieval), set C": 31.8,
+    "gain model, set A": 50.0,
+    "gain model, set C": 52.3
+   },
+   "occupation": {
+    "never retrieve": 44.8,
+    "always retrieve": 66.7,
+    "popularity threshold": 62.5,
+    "P(wrong without retrieval), set C": 44.8,
+    "gain model, set A": 67.7,
+    "gain model, set C": 74.0
+   },
+   "place of birth": {
+    "never retrieve": 16.1,
+    "always retrieve": 49.1,
+    "popularity threshold": 35.7,
+    "P(wrong without retrieval), set C": 17.9,
+    "gain model, set A": 46.4,
+    "gain model, set C": 50.0
+   },
+   "producer": {
+    "never retrieve": 8.9,
+    "always retrieve": 11.3,
+    "popularity threshold": 10.7,
+    "P(wrong without retrieval), set C": 13.7,
+    "gain model, set A": 11.3,
+    "gain model, set C": 16.5
+   },
+   "religion": {
+    "never retrieve": 37.5,
+    "always retrieve": 32.1,
+    "popularity threshold": 39.3,
+    "P(wrong without retrieval), set C": 37.5,
+    "gain model, set A": 37.5,
+    "gain model, set C": 41.1
+   },
+   "screenwriter": {
+    "never retrieve": 15.9,
+    "always retrieve": 14.5,
+    "popularity threshold": 17.2,
+    "P(wrong without retrieval), set C": 17.2,
+    "gain model, set A": 20.1,
+    "gain model, set C": 21.3
+   },
+   "sport": {
+    "never retrieve": 44.6,
+    "always retrieve": 75.2,
+    "popularity threshold": 68.3,
+    "P(wrong without retrieval), set C": 44.6,
+    "gain model, set A": 72.3,
+    "gain model, set C": 76.2
+   }
+  }
+ },
+ "h4_spearman_with_page_in_top3": {
+  "n_aliases": 0.09251550895752043,
+  "name_tokens": 0.31001578653611483,
+  "name_has_digit": 0.047300729584304355,
+  "name_has_paren": -0.4389475634573316,
+  "name_ambiguity": -0.3035032137661606,
+  "title_differs_from_name": -0.4595426805892706
+ },
+ "prompt_words_with_passages": {
+  "mean": 318.8565921356978,
+  "std": 4.198703998458807,
+  "p5": 314.0,
+  "p95": 327.0
+ }
+}
