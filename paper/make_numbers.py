@@ -48,7 +48,9 @@ for k, m in key.items():
     M[f'qtest{m}'] = pct(qw['test'][k]['acc_at_decision_budget']); M[f'qcv{m}'] = pct(qw['cv'][k]['acc_at_decision_budget'][0])
 ci = ex['test_ci_acc_at_30pct']
 M['ciPop'] = pp(ci['gain C minus popularity threshold']); M['ciA'] = pp(ci['gain C minus gain model, set A']); M['ciB'] = pp(ci['gain C minus gain model, set B'])
-M['ciNeed'] = pp(ci['gain C minus P(wrong without retrieval), set C']); M['ciAlways'] = pp(ci['gain C at 30% minus always retrieve (100%)'])
+# the text quotes the same paired bootstrap as the Delta column of the main table (results/judge_checks2.json)
+_jg = json.loads((R / 'judge_checks2.json').read_text())['test_gap_ours_minus']
+M['ciNeed'] = pp([x / 100 for x in _jg['P(wrong without retrieval), set C']['ci95']]); M['ciAlways'] = pp([x / 100 for x in _jg['always retrieve']['ci95']])   # stored in points
 qci = qw['test_ci_acc_at_30pct']
 M['qciPop'] = pp(qci['gain C minus popularity threshold']); M['qciAlways'] = pp(qci['gain C at 30% minus always retrieve (100%)'])
 M['gainOverAlways'] = f"{100 * (T['gain model, set C']['acc_at_decision_budget'] - T['always retrieve']['acc_at_decision_budget']):.1f}"
