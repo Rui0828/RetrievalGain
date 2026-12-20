@@ -78,11 +78,13 @@ cand = [k for _, k in [r for r in rows if r]]
 bt = max(T[k]['acc_at_decision_budget'] for k in cand); bc = max(CV[k]['acc_at_decision_budget'][0] for k in cand)
 ba = max(T[k]['aubc'] for k in cand); bq = max(qw['test'][k]['acc_at_decision_budget'] for k in cand); bqc = max(qw['cv'][k]['acc_at_decision_budget'][0] for k in cand)
 bh = max(T[k]['auc_helps'] for k in cand)
+bqa = max(qw['test'][k]['aubc'] for k in cand); bqh = max(qw['test'][k]['auc_helps'] for k in cand)
 B = lambda v, b, s: f'\\textbf{{{s}}}' if abs(v - b) < 1e-12 else s
-def auc_cell(k):
+def auc_cell(k, TT=None, b=None):
+    TT, b = (T, bh) if TT is None else (TT, b)
     if k in ('never retrieve', 'always retrieve'):
         return 'N/A'
-    return B(T[k]['auc_helps'], bh, f"{T[k]['auc_helps']:.2f}")
+    return B(TT[k]['auc_helps'], b, f"{TT[k]['auc_helps']:.2f}")
 
 
 jc2 = json.loads((R / 'judge_checks2.json').read_text())['test_gap_ours_minus']
@@ -93,12 +95,15 @@ def pad(x, w):
 
 
 def gap_fmt(g, w):
-    return f"${pad(g['diff'], w[0])}$ {{\\tiny[${pad(g['ci95'][0], w[1])}$, ${pad(g['ci95'][1], w[2])}$]}}"
+    # only the 95% paired bootstrap interval: the point difference is the subtraction of the two test columns
+    return f"[${pad(g['ci95'][0], w[1])}$, ${pad(g['ci95'][1], w[2])}$]"
 
 
 _ub = json.loads((R / 'uncertainty_baseline.json').read_text())
-_g = list(jc2.values()) + [_ub[m][k]['gap_ours_minus'] for m in ('llama',) for k in ('mean_entropy', 'max_entropy')]
-WM = tuple(max(len(f"{x:+.1f}") for x in xs) for xs in zip(*[[g['diff'], g['ci95'][0], g['ci95'][1]] for g in _g]))
+qg = json.loads((R / 'qwen_gaps.json').read_text())
+_w = lambda gs: tuple(max(len(f"{x:+.1f}") for x in xs) for xs in zip(*[[g['diff'], g['ci95'][0], g['ci95'][1]] for g in gs]))
+WM = _w(list(jc2.values()) + [_ub['llama'][k]['gap_ours_minus'] for k in ('mean_entropy', 'max_entropy')])   # ablation rows are in jc2 too
+WQ = _w(list(qg.values()) + [_ub['qwen'][k]['gap_ours_minus'] for k in ('mean_entropy', 'max_entropy')])
 
 
 def gap_cell(k, w):
@@ -116,14 +121,16 @@ for r in rows:
                  f"{B(T[k]['acc_at_decision_budget'], bt, pct(T[k]['acc_at_decision_budget']))} & {gap_cell(k, WM)} & {B(T[k]['aubc'], ba, pct(T[k]['aubc']))} & "
                  f"{auc_cell(k)} & "
                  f"{B(qw['cv'][k]['acc_at_decision_budget'][0], bqc, pct(qw['cv'][k]['acc_at_decision_budget'][0]))} {{\\tiny$\\pm${pct(qw['cv'][k]['acc_at_decision_budget'][1])}}} & "
-                 f"{B(qw['test'][k]['acc_at_decision_budget'], bq, pct(qw['test'][k]['acc_at_decision_budget']))} \\\\")
+                 f"{B(qw['test'][k]['acc_at_decision_budget'], bq, pct(qw['test'][k]['acc_at_decision_budget']))} & "
+                 f"{gap_fmt(qg[k], WQ) if k in qg else ''} & {B(qw['test'][k]['aubc'], bqa, pct(qw['test'][k]['aubc']))} & {auc_cell(k, qw['test'], bqh)} \\\\")
 ub = json.loads((R / 'uncertainty_baseline.json').read_text())
 urows = []
 for key, name in (('mean_entropy', 'Mean entropy'), ('max_entropy', 'Max entropy')):
     L, Q = ub['llama'][key], ub['qwen'][key]; gp = L['gap_ours_minus']
     urows.append(f"{name} & {pct(L['cv_acc30'][0])} {{\\tiny$\\pm${pct(L['cv_acc30'][1])}}} & {pct(L['test_acc30'])} & "
                  f"{gap_fmt(gp, WM)} & {pct(L['test_aubc'])} & {L['auc_helps']:.2f} & "
-                 f"{pct(Q['cv_acc30'][0])} {{\\tiny$\\pm${pct(Q['cv_acc30'][1])}}} & {pct(Q['test_acc30'])} \\\\")
+                 f"{pct(Q['cv_acc30'][0])} {{\\tiny$\\pm${pct(Q['cv_acc30'][1])}}} & {pct(Q['test_acc30'])} & "
+                 f"{gap_fmt(Q['gap_ours_minus'], WQ)} & {pct(Q['test_aubc'])} & {Q['auc_helps']:.2f} \\\\")
 k = lines.index('\\midrule[\\lightrulewidth]'); lines[k:k] = urows
 M_unc = {'uncMaxTest': pct(ub['llama']['max_entropy']['test_acc30']), 'uncMeanTest': pct(ub['llama']['mean_entropy']['test_acc30']),
          'uncMaxGapCI': f"[{ub['llama']['max_entropy']['gap_ours_minus']['ci95'][0]:+.1f}, {ub['llama']['max_entropy']['gap_ours_minus']['ci95'][1]:+.1f}]",
