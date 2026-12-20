@@ -96,7 +96,7 @@ def gap_cell(k):
 lines = []
 for r in rows:
     if r is None:
-        lines.append('\\cmidrule(lr){1-8}'); continue
+        lines.append('\\midrule[\\lightrulewidth]'); continue
     n, k = r
     lines.append(f"{n} & {B(CV[k]['acc_at_decision_budget'][0], bc, pct(CV[k]['acc_at_decision_budget'][0]))} {{\\tiny$\\pm${pct(CV[k]['acc_at_decision_budget'][1])}}} & "
                  f"{B(T[k]['acc_at_decision_budget'], bt, pct(T[k]['acc_at_decision_budget']))} & {gap_cell(k)} & {B(T[k]['aubc'], ba, pct(T[k]['aubc']))} & "
@@ -110,7 +110,7 @@ for key, name in (('mean_entropy', 'Mean entropy'), ('max_entropy', 'Max entropy
     urows.append(f"{name} & {pct(L['cv_acc30'][0])} {{\\tiny$\\pm${pct(L['cv_acc30'][1])}}} & {pct(L['test_acc30'])} & "
                  f"${gp['diff']:+.1f}$ {{\\tiny[${gp['ci95'][0]:+.1f}$, ${gp['ci95'][1]:+.1f}$]}} & {pct(L['test_aubc'])} & {L['auc_helps']:.2f} & "
                  f"{pct(Q['cv_acc30'][0])} {{\\tiny$\\pm${pct(Q['cv_acc30'][1])}}} & {pct(Q['test_acc30'])} \\\\")
-k = lines.index('\\cmidrule(lr){1-8}'); lines[k:k] = urows
+k = lines.index('\\midrule[\\lightrulewidth]'); lines[k:k] = urows
 M_unc = {'uncMaxTest': pct(ub['llama']['max_entropy']['test_acc30']), 'uncMeanTest': pct(ub['llama']['mean_entropy']['test_acc30']),
          'uncMaxGapCI': f"[{ub['llama']['max_entropy']['gap_ours_minus']['ci95'][0]:+.1f}, {ub['llama']['max_entropy']['gap_ours_minus']['ci95'][1]:+.1f}]",
          'uncAucMax': f"{max(ub['llama'][k]['auc_helps'] for k in ('mean_entropy', 'max_entropy')):.2f}",
