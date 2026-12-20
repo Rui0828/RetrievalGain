@@ -1,0 +1,261 @@
+{
+ "features": [
+  "s_pop_raw",
+  "q_len",
+  "log_s_pop",
+  "pop_rank_in_relation",
+  "n_aliases",
+  "name_tokens",
+  "name_has_digit",
+  "name_has_paren",
+  "name_ambiguity",
+  "title_differs_from_name",
+  "wh_code",
+  "bm25_top1",
+  "bm25_gap12",
+  "bm25_mean10",
+  "bm25_top1_minus_mean",
+  "bm25_entropy10",
+  "subj_in_top3_titles",
+  "wiki_title_in_top3",
+  "subj_mentions_top3"
+ ],
+ "params": {
+  "max_depth": "3",
+  "learning_rate": "0.03"
+ },
+ "pooled_budget": {
+  "accuracy_percent": {
+   "never": 27.091354567728388,
+   "always": 31.326566328316414,
+   "pop": 31.221561078053906,
+   "need_lro": 27.896394819740987,
+   "gain_lro": 37.346867343367165,
+   "gain_in": 37.66188309415471
+  },
+  "gaps": {
+   "gain_lro minus always": {
+    "diff": 6.0203010150507525,
+    "ci95": [
+     4.8993699684984255,
+     7.140357017850893
+    ]
+   },
+   "gain_lro minus pop": {
+    "diff": 6.125306265313266,
+    "ci95": [
+     5.145257262863144,
+     7.246237311865593
+    ]
+   },
+   "gain_lro minus need_lro": {
+    "diff": 9.450472523626182,
+    "ci95": [
+     8.260413020651033,
+     10.711410570528527
+    ]
+   },
+   "gain_in minus gain_lro": {
+    "diff": 0.3150157507875394,
+    "ci95": [
+     -0.03500175008750438,
+     0.6650332516625832
+    ]
+   }
+  }
+ },
+ "per_relation_budget": {
+  "accuracy_percent": {
+   "never": 27.091354567728388,
+   "always": 31.326566328316414,
+   "pop": 30.661533076653836,
+   "need_lro": 28.491424571228563,
+   "gain_lro": 36.016800840042,
+   "gain_in": 36.36681834091704
+  },
+  "gaps": {
+   "gain_lro minus always": {
+    "diff": 4.690234511725587,
+    "ci95": [
+     3.430171508575429,
+     5.915295764788239
+    ]
+   },
+   "gain_lro minus pop": {
+    "diff": 5.35526776338817,
+    "ci95": [
+     4.375218760938047,
+     6.3703185159257965
+    ]
+   },
+   "gain_lro minus need_lro": {
+    "diff": 7.525376268813441,
+    "ci95": [
+     6.3703185159257965,
+     8.71543577178859
+    ]
+   },
+   "gain_in minus gain_lro": {
+    "diff": 0.35001750087504374,
+    "ci95": [
+     -0.03500175008750438,
+     0.7359117955897786
+    ]
+   }
+  },
+  "by_relation": {
+   "author": {
+    "n": 325,
+    "never": 21.5,
+    "always": 24.6,
+    "pop": 27.4,
+    "need_lro": 22.2,
+    "gain_lro": 32.6,
+    "gain_in": 32.3
+   },
+   "capital": {
+    "n": 120,
+    "never": 78.3,
+    "always": 80.0,
+    "pop": 83.3,
+    "need_lro": 82.5,
+    "gain_lro": 82.5,
+    "gain_in": 82.5
+   },
+   "capital of": {
+    "n": 73,
+    "never": 53.4,
+    "always": 57.5,
+    "pop": 57.5,
+    "need_lro": 56.2,
+    "gain_lro": 61.6,
+    "gain_in": 60.3
+   },
+   "color": {
+    "n": 5,
+    "never": 60.0,
+    "always": 80.0,
+    "pop": 80.0,
+    "need_lro": 80.0,
+    "gain_lro": 80.0,
+    "gain_in": 80.0
+   },
+   "composer": {
+    "n": 196,
+    "never": 18.9,
+    "always": 25.5,
+    "pop": 24.0,
+    "need_lro": 19.9,
+    "gain_lro": 31.6,
+    "gain_in": 32.7
+   },
+   "country": {
+    "n": 166,
+    "never": 69.3,
+    "always": 63.9,
+    "pop": 63.3,
+    "need_lro": 66.9,
+    "gain_lro": 69.9,
+    "gain_in": 72.3
+   },
+   "director": {
+    "n": 391,
+    "never": 13.8,
+    "always": 14.6,
+    "pop": 16.6,
+    "need_lro": 14.1,
+    "gain_lro": 22.5,
+    "gain_in": 22.3
+   },
+   "father": {
+    "n": 118,
+    "never": 42.4,
+    "always": 54.2,
+    "pop": 50.0,
+    "need_lro": 48.3,
+    "gain_lro": 58.5,
+    "gain_in": 59.3
+   },
+   "genre": {
+    "n": 355,
+    "never": 22.5,
+    "always": 20.0,
+    "pop": 24.2,
+    "need_lro": 22.3,
+    "gain_lro": 27.9,
+    "gain_in": 27.9
+   },
+   "mother": {
+    "n": 44,
+    "never": 31.8,
+    "always": 45.5,
+    "pop": 43.2,
+    "need_lro": 40.9,
+    "gain_lro": 43.2,
+    "gain_in": 45.5
+   },
+   "occupation": {
+    "n": 96,
+    "never": 44.8,
+    "always": 66.7,
+    "pop": 55.2,
+    "need_lro": 49.0,
+    "gain_lro": 64.6,
+    "gain_in": 63.5
+   },
+   "place of birth": {
+    "n": 112,
+    "never": 16.1,
+    "always": 49.1,
+    "pop": 24.1,
+    "need_lro": 21.4,
+    "gain_lro": 33.9,
+    "gain_in": 33.9
+   },
+   "producer": {
+    "n": 291,
+    "never": 8.9,
+    "always": 11.3,
+    "pop": 11.3,
+    "need_lro": 9.3,
+    "gain_lro": 16.5,
+    "gain_in": 16.5
+   },
+   "religion": {
+    "n": 56,
+    "never": 37.5,
+    "always": 32.1,
+    "pop": 39.3,
+    "need_lro": 41.1,
+    "gain_lro": 41.1,
+    "gain_in": 41.1
+   },
+   "screenwriter": {
+    "n": 408,
+    "never": 15.9,
+    "always": 14.5,
+    "pop": 17.9,
+    "need_lro": 16.4,
+    "gain_lro": 21.3,
+    "gain_in": 22.3
+   },
+   "sport": {
+    "n": 101,
+    "never": 44.6,
+    "always": 75.2,
+    "pop": 51.5,
+    "need_lro": 50.5,
+    "gain_lro": 63.4,
+    "gain_in": 65.3
+   }
+  },
+  "relations_gain_lro_beats_always": 11,
+  "relations_gain_lro_ge_best_baseline": 11
+ },
+ "auc_helps": {
+  "gain_lro": 0.8549293781676914,
+  "gain_in": 0.8796105722641008,
+  "need_lro": 0.376354978689101,
+  "pop": 0.5914975087258912
+ }
+}

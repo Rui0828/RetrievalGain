@@ -1,5 +1,6 @@
 # RetrievalGain
 
+
 Code and data for the NYCU Data Mining final project (Group 12), *Gain-Aware Adaptive Retrieval for Budget-Constrained Question Answering*.
 
 A question-answering system that adds retrieved passages to every prompt pays for a much longer prompt on every question, and the passages also mislead the LLM on some questions it could answer alone. We decide per question whether to give the LLM its BM25 passages. Each PopQA question is answered twice, closed-book and with the BM25 top three passages. Two gradient-boosting classifiers learn the probability of a correct answer in each setting, and their difference is the predicted gain of retrieval. Under a budget, the policy retrieves for the questions with the highest predicted gain.
@@ -54,6 +55,9 @@ uv run python src/analysis.py     # permutation importance, error cases
 uv run python src/extra.py        # composition of selected questions, learner choice, cost, refusal fallback
 uv run python src/slices.py       # accuracy by popularity and retrieval slices
 uv run python src/transfer.py     # Llama-trained gain model deciding for Qwen
+uv run python src/need_tuning.py  # need classifier tuned on its own (same grid, CV on training split only)
+uv run python src/resplit.py      # whole protocol repeated on 10 fresh subject-grouped splits (training variance)
+uv run python src/leave_relation_out.py  # each relation decided by models trained on the other 15 relations
 
 # 6. tables and figures of the report
 cd paper && uv run python make_numbers.py
