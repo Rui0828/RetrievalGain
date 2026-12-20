@@ -20,6 +20,7 @@ M['nTrainSubj'] = f"{d[d.split == 'train'].subj_id.nunique():,}"; M['nTestSubj']
 M['popMedian'] = f"{int(d.s_pop.median()):,}"; M['popMin'] = f"{int(d.s_pop.min()):,}"; M['popMax'] = f"{int(d.s_pop.max()):,}"
 M['accNone'] = pct(d.c_none.mean()); M['accBm'] = pct(d.c_bm25.mean()); M['accOracle'] = pct(np.maximum(d.c_none, d.c_bm25).mean())
 M['shareHelps'] = pct((d.gain == 1).mean()); M['shareHurts'] = pct((d.gain == -1).mean())
+_eda = json.loads((R / 'eda.json').read_text()); M['trainHelps'] = pct(_eda['helps']); M['trainHurts'] = pct(_eda['hurts'])   # training split, for Figure 2(b)
 M['shareNeither'] = pct(((d.c_none == 0) & (d.c_bm25 == 0)).mean()); M['shareBoth'] = pct(((d.c_none == 1) & (d.c_bm25 == 1)).mean())
 # EDA (training split)
 q = eda['by_popularity_quintile']
