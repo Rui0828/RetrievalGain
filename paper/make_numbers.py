@@ -95,8 +95,7 @@ def pad(x, w):
 
 
 def gap_fmt(g, w):
-    # only the 95% paired bootstrap interval: the point difference is the subtraction of the two test columns
-    return f"[${pad(g['ci95'][0], w[1])}$, ${pad(g['ci95'][1], w[2])}$]"
+    return f"${pad(g['diff'], w[0])}$ {{\\tiny[${pad(g['ci95'][0], w[1])}$, ${pad(g['ci95'][1], w[2])}$]}}"
 
 
 _ub = json.loads((R / 'uncertainty_baseline.json').read_text())
