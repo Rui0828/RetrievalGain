@@ -139,6 +139,10 @@ J = {'needAucCV': f"{jc['need_auc_own_label']['cv'][0]:.2f}", 'needAucTest': f"{
      'impRel': pct(imp['prop_code']['drop_acc_at_30']), 'impRelCI': pp(imp['prop_code']['ci95']),
      'miFifth': f"{sorted((v['mi_helps'] for v in eda['feature_association'].values()), reverse=True)[4]:.3f}",
      'rhoTitleHelps': f"{eda['feature_association']['wiki_title_in_top3']['spearman_helps']:.2f}",
+     'rhoParenHelps': f"{eda['feature_association']['name_has_paren']['spearman_helps']:.2f}",
+     'ablRetDrop': f"{100 * (T['gain model, set C']['acc_at_decision_budget'] - T['gain model, set C without retrieval evidence']['acc_at_decision_budget']):.1f}",
+     'refAlwaysTestGain': (lambda r: f"{100 * (r['always_retrieve_test_with_fallback'] - T['always retrieve']['acc_at_decision_budget']):.1f}")(json.loads((R / 'extra.json').read_text())['refusal_fallback']),
+     'refPolicyTestGain': (lambda r: f"{100 * (r['policy_test_acc30_with_fallback'] - r['policy_test_acc30']):.1f}")(json.loads((R / 'extra.json').read_text())['refusal_fallback']),
      'tokCutPct': (lambda cc: f"{100 * 0.7 * cc['prompt_tokens_saved_per_skipped_question'] / cc['prompt_tokens_with_passages']:.0f}")(json.loads((R / 'extra.json').read_text())['cost'])}
 with open(OUT / 'numbers.tex', 'a') as f:
     f.write(''.join(f'\\newcommand{{\\{k}}}{{{v}}}\n' for k, v in J.items()))
