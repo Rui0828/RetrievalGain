@@ -86,11 +86,25 @@ def auc_cell(k):
 
 
 jc2 = json.loads((R / 'judge_checks2.json').read_text())['test_gap_ours_minus']
-def gap_cell(k):
+def pad(x, w):
+    # pad with phantom digits so every cell in a column has the same width and the decimal points line up
+    v = f"{x:+.1f}"
+    return '\\phantom{' + '0' * (w - len(v)) + '}{' + v + '}' if len(v) < w else v
+
+
+def gap_fmt(g, w):
+    return f"${pad(g['diff'], w[0])}$ {{\\tiny[${pad(g['ci95'][0], w[1])}$, ${pad(g['ci95'][1], w[2])}$]}}"
+
+
+_ub = json.loads((R / 'uncertainty_baseline.json').read_text())
+_g = list(jc2.values()) + [_ub[m][k]['gap_ours_minus'] for m in ('llama',) for k in ('mean_entropy', 'max_entropy')]
+WM = tuple(max(len(f"{x:+.1f}") for x in xs) for xs in zip(*[[g['diff'], g['ci95'][0], g['ci95'][1]] for g in _g]))
+
+
+def gap_cell(k, w):
     if k not in jc2:
         return ''
-    g = jc2[k]
-    return f"${g['diff']:+.1f}$ {{\\tiny[${g['ci95'][0]:+.1f}$, ${g['ci95'][1]:+.1f}$]}}"
+    return gap_fmt(jc2[k], w)
 
 
 lines = []
@@ -99,7 +113,7 @@ for r in rows:
         lines.append('\\midrule[\\lightrulewidth]'); continue
     n, k = r
     lines.append(f"{n} & {B(CV[k]['acc_at_decision_budget'][0], bc, pct(CV[k]['acc_at_decision_budget'][0]))} {{\\tiny$\\pm${pct(CV[k]['acc_at_decision_budget'][1])}}} & "
-                 f"{B(T[k]['acc_at_decision_budget'], bt, pct(T[k]['acc_at_decision_budget']))} & {gap_cell(k)} & {B(T[k]['aubc'], ba, pct(T[k]['aubc']))} & "
+                 f"{B(T[k]['acc_at_decision_budget'], bt, pct(T[k]['acc_at_decision_budget']))} & {gap_cell(k, WM)} & {B(T[k]['aubc'], ba, pct(T[k]['aubc']))} & "
                  f"{auc_cell(k)} & "
                  f"{B(qw['cv'][k]['acc_at_decision_budget'][0], bqc, pct(qw['cv'][k]['acc_at_decision_budget'][0]))} {{\\tiny$\\pm${pct(qw['cv'][k]['acc_at_decision_budget'][1])}}} & "
                  f"{B(qw['test'][k]['acc_at_decision_budget'], bq, pct(qw['test'][k]['acc_at_decision_budget']))} \\\\")
@@ -108,7 +122,7 @@ urows = []
 for key, name in (('mean_entropy', 'Mean entropy'), ('max_entropy', 'Max entropy')):
     L, Q = ub['llama'][key], ub['qwen'][key]; gp = L['gap_ours_minus']
     urows.append(f"{name} & {pct(L['cv_acc30'][0])} {{\\tiny$\\pm${pct(L['cv_acc30'][1])}}} & {pct(L['test_acc30'])} & "
-                 f"${gp['diff']:+.1f}$ {{\\tiny[${gp['ci95'][0]:+.1f}$, ${gp['ci95'][1]:+.1f}$]}} & {pct(L['test_aubc'])} & {L['auc_helps']:.2f} & "
+                 f"{gap_fmt(gp, WM)} & {pct(L['test_aubc'])} & {L['auc_helps']:.2f} & "
                  f"{pct(Q['cv_acc30'][0])} {{\\tiny$\\pm${pct(Q['cv_acc30'][1])}}} & {pct(Q['test_acc30'])} \\\\")
 k = lines.index('\\midrule[\\lightrulewidth]'); lines[k:k] = urows
 M_unc = {'uncMaxTest': pct(ub['llama']['max_entropy']['test_acc30']), 'uncMeanTest': pct(ub['llama']['mean_entropy']['test_acc30']),
@@ -135,7 +149,7 @@ for r in arows:
         alines.append('\\cmidrule(lr){1-5}'); continue
     n, k = r
     alines.append(f"{n} & {Bv(100 * CV[k]['acc_at_decision_budget'][0], abc)} {{\\tiny$\\pm${pct(CV[k]['acc_at_decision_budget'][1])}}} & "
-                  f"{Bv(100 * T[k]['acc_at_decision_budget'], abt)} & {gap_cell(k)} & {Bv(100 * T[k]['aubc'], aba)} \\\\")
+                  f"{Bv(100 * T[k]['acc_at_decision_budget'], abt)} & {gap_cell(k, (4, 4, 4))} & {Bv(100 * T[k]['aubc'], aba)} \\\\")
 alt = [('three-class classifier', jc['learners']['three-class'], 'three-class'), ('S-learner', jc['learners']['S-learner'], 'S-learner')]
 abc = max([abc] + [round(100 * v['cv_acc30'][0], 1) for _, v, _ in alt]); abt = max([abt] + [round(100 * v['test_acc30'], 1) for _, v, _ in alt])
 aba = max([aba] + [round(100 * v['test_aubc'], 1) for _, v, _ in alt])
@@ -145,10 +159,10 @@ for r in arows:
         alines.append('\\cmidrule(lr){1-5}'); continue
     n, k = r
     alines.append(f"{n} & {Bv(100 * CV[k]['acc_at_decision_budget'][0], abc)} {{\\tiny$\\pm${pct(CV[k]['acc_at_decision_budget'][1])}}} & "
-                  f"{Bv(100 * T[k]['acc_at_decision_budget'], abt)} & {gap_cell(k)} & {Bv(100 * T[k]['aubc'], aba)} \\\\")
+                  f"{Bv(100 * T[k]['acc_at_decision_budget'], abt)} & {gap_cell(k, (4, 4, 4))} & {Bv(100 * T[k]['aubc'], aba)} \\\\")
 alines.append('\\cmidrule(lr){1-5}')
 for n, v, key in alt:
-    alines.append(f"{n} & {Bv(100 * v['cv_acc30'][0], abc)} {{\\tiny$\\pm${pct(v['cv_acc30'][1])}}} & {Bv(100 * v['test_acc30'], abt)} & {gap_cell(key)} & {Bv(100 * v['test_aubc'], aba)} \\\\")
+    alines.append(f"{n} & {Bv(100 * v['cv_acc30'][0], abc)} {{\\tiny$\\pm${pct(v['cv_acc30'][1])}}} & {Bv(100 * v['test_acc30'], abt)} & {gap_cell(key, (4, 4, 4))} & {Bv(100 * v['test_aubc'], aba)} \\\\")
 (OUT / 'tab_ablation.tex').write_text('\n'.join(alines) + '\n\\bottomrule\n')
 # macros from the reviewer checks (src/judge_checks.py)
 J = {'needAucCV': f"{jc['need_auc_own_label']['cv'][0]:.2f}", 'needAucTest': f"{jc['need_auc_own_label']['test']:.2f}",
