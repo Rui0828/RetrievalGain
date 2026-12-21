@@ -194,6 +194,7 @@ J = {'needAucCV': f"{jc['need_auc_own_label']['cv'][0]:.2f}", 'needAucTest': f"{
         'errMissPopHigh': str(ec['skipped_would_help']['popularity_tercile_counts_low_mid_high'][2]),
         'fbExtraPct': f"{100 * ec['fallback_extra_calls_share_of_retrieved']:.1f}"})(json.loads((R / 'error_categories.json').read_text())),
      'impPopQ': (lambda F: f"{imp['[group] popularity']['drop_acc_at_30'] * (F.split == 'test').sum():.0f}")(pd.read_parquet(R.parent / 'data/features.parquet')),
+     'impRetQ': (lambda F: f"{imp['[group] retrieval evidence']['drop_acc_at_30'] * (F.split == 'test').sum():.0f}")(pd.read_parquet(R.parent / 'data/features.parquet')),
      'subjPerFold': (lambda F: f"{F[F.split == 'train'].subj_id.nunique() / 5:,.0f}")(pd.read_parquet(R.parent / 'data/features.parquet')),
      **(lambda J2: {'foldGapPop': f"{J2['cv_fold_gaps']['gain_minus_pop']['mean']:.1f}", 'foldGapPopSd': f"{J2['cv_fold_gaps']['gain_minus_pop']['std']:.1f}",
         'foldGapNeed': f"{J2['cv_fold_gaps']['gain_minus_need']['mean']:.1f}", 'foldGapNeedSd': f"{J2['cv_fold_gaps']['gain_minus_need']['std']:.1f}",
