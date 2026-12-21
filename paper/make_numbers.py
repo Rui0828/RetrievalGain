@@ -140,6 +140,21 @@ M_unc = {'uncMaxTest': pct(ub['llama']['max_entropy']['test_acc30']), 'uncMeanTe
          'uncSameLlama': f"{100 * ub['llama']['answers_identical_to_original_run']:.1f}"}
 with open(OUT / 'numbers.tex', 'a') as f:
     f.write(''.join(f'\\newcommand{{\\{k}}}{{{v}}}\n' for k, v in M_unc.items()))
+# teammate checks: need classifier tuned on its own, 10 resplits with tuning, leave-relation-out
+_nt = json.loads((R / 'need_tuning.json').read_text()); _rs = json.loads((R / 'resplit.json').read_text()); _lr = json.loads((R / 'leave_relation_out.json').read_text())
+_ntacc = [100 * v['acc_at_decision_budget'] for k, v in _nt['test'].items() if k.startswith('need, tuned')]
+_g = _rs['gaps_points']; _pb = _lr['pooled_budget']
+M_tm = {'needTunedLo': f"{min(_ntacc):.1f}", 'needTunedHi': f"{max(_ntacc):.1f}", 'rsN': str(_rs['n_splits']),
+        'rsGain': f"{_rs['accuracy_at_30pct_percent']['gain_C']['mean']:.1f}", 'rsGainSd': f"{_rs['accuracy_at_30pct_percent']['gain_C']['std']:.1f}",
+        'rsAlw': f"{_g['gain_C minus always']['mean']:.1f}", 'rsAlwSd': f"{_g['gain_C minus always']['std']:.1f}",
+        'rsPop': f"{_g['gain_C minus popularity']['mean']:.1f}", 'rsPopSd': f"{_g['gain_C minus popularity']['std']:.1f}",
+        'rsAllPos': str(min(_g[k]['n_positive'] for k in _g)),
+        'lroGain': f"{_pb['accuracy_percent']['gain_lro']:.1f}", 'lroDrop': f"{_pb['gaps']['gain_in minus gain_lro']['diff']:.1f}",
+        'lroDropCI': '[{:+.1f}, {:+.1f}]'.format(*_pb['gaps']['gain_in minus gain_lro']['ci95']).replace('-0.0', '0.0'),
+        'lroAlwCI': '[{:+.1f}, {:+.1f}]'.format(*_pb['gaps']['gain_lro minus always']['ci95'])}
+assert all(_g[k]['n_positive'] == _rs['n_splits'] for k in _g)
+with open(OUT / 'numbers.tex', 'a') as f:
+    f.write(''.join(f'\\newcommand{{\\{k}}}{{{v}}}\n' for k, v in M_tm.items()))
 (OUT / 'tab_main.tex').write_text('\n'.join(lines) + '\n\\bottomrule\n')
 
 # Table: feature ablation (same learner, split and tuning; only the feature set changes)
