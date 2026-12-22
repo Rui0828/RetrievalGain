@@ -20,7 +20,6 @@ M['nTrainSubj'] = f"{d[d.split == 'train'].subj_id.nunique():,}"; M['nTestSubj']
 M['popMedian'] = f"{int(d.s_pop.median()):,}"; M['popMin'] = f"{int(d.s_pop.min()):,}"; M['popMax'] = f"{int(d.s_pop.max()):,}"
 M['accNone'] = pct(d.c_none.mean()); M['accBm'] = pct(d.c_bm25.mean()); M['accOracle'] = pct(np.maximum(d.c_none, d.c_bm25).mean())
 M['shareHelps'] = pct((d.gain == 1).mean()); M['shareHurts'] = pct((d.gain == -1).mean())
-_eda = json.loads((R / 'eda.json').read_text()); M['trainHelps'] = pct(_eda['helps']); M['trainHurts'] = pct(_eda['hurts'])   # training split, for Figure 2(b)
 M['shareNeither'] = pct(((d.c_none == 0) & (d.c_bm25 == 0)).mean()); M['shareBoth'] = pct(((d.c_none == 1) & (d.c_bm25 == 1)).mean())
 # EDA (training split)
 q = eda['by_popularity_quintile']
@@ -49,9 +48,7 @@ for k, m in key.items():
     M[f'qtest{m}'] = pct(qw['test'][k]['acc_at_decision_budget']); M[f'qcv{m}'] = pct(qw['cv'][k]['acc_at_decision_budget'][0])
 ci = ex['test_ci_acc_at_30pct']
 M['ciPop'] = pp(ci['gain C minus popularity threshold']); M['ciA'] = pp(ci['gain C minus gain model, set A']); M['ciB'] = pp(ci['gain C minus gain model, set B'])
-# the text quotes the same paired bootstrap as the Delta column of the main table (results/judge_checks2.json)
-_jg = json.loads((R / 'judge_checks2.json').read_text())['test_gap_ours_minus']
-M['ciNeed'] = pp([x / 100 for x in _jg['P(wrong without retrieval), set C']['ci95']]); M['ciAlways'] = pp([x / 100 for x in _jg['always retrieve']['ci95']])   # stored in points
+M['ciNeed'] = pp(ci['gain C minus P(wrong without retrieval), set C']); M['ciAlways'] = pp(ci['gain C at 30% minus always retrieve (100%)'])
 qci = qw['test_ci_acc_at_30pct']
 M['qciPop'] = pp(qci['gain C minus popularity threshold']); M['qciAlways'] = pp(qci['gain C at 30% minus always retrieve (100%)'])
 M['gainOverAlways'] = f"{100 * (T['gain model, set C']['acc_at_decision_budget'] - T['always retrieve']['acc_at_decision_budget']):.1f}"
@@ -79,82 +76,24 @@ rows = [('Never retrieve', 'never retrieve'), ('Always retrieve', 'always retrie
         ('\\textbf{Gain model (ours)}', 'gain model, set C')]
 cand = [k for _, k in [r for r in rows if r]]
 bt = max(T[k]['acc_at_decision_budget'] for k in cand); bc = max(CV[k]['acc_at_decision_budget'][0] for k in cand)
-ba = max(T[k]['aubc'] for k in cand); bq = max(qw['test'][k]['acc_at_decision_budget'] for k in cand); bqc = max(qw['cv'][k]['acc_at_decision_budget'][0] for k in cand)
+ba = max(T[k]['aubc'] for k in cand); bq = max(qw['test'][k]['acc_at_decision_budget'] for k in cand)
 bh = max(T[k]['auc_helps'] for k in cand)
-bqa = max(qw['test'][k]['aubc'] for k in cand); bqh = max(qw['test'][k]['auc_helps'] for k in cand)
 B = lambda v, b, s: f'\\textbf{{{s}}}' if abs(v - b) < 1e-12 else s
-def auc_cell(k, TT=None, b=None):
-    TT, b = (T, bh) if TT is None else (TT, b)
+def auc_cell(k):
     if k in ('never retrieve', 'always retrieve'):
         return 'N/A'
-    return B(TT[k]['auc_helps'], b, f"{TT[k]['auc_helps']:.2f}")
-
-
-jc2 = json.loads((R / 'judge_checks2.json').read_text())['test_gap_ours_minus']
-def pad(x, w):
-    # pad with phantom digits so every cell in a column has the same width and the decimal points line up
-    v = f"{x:+.1f}"
-    return '\\phantom{' + '0' * (w - len(v)) + '}{' + v + '}' if len(v) < w else v
-
-
-def gap_fmt(g, w):
-    return f"${pad(g['diff'], w[0])}$ {{\\tiny[${pad(g['ci95'][0], w[1])}$, ${pad(g['ci95'][1], w[2])}$]}}"
-
-
-_ub = json.loads((R / 'uncertainty_baseline.json').read_text())
-qg = json.loads((R / 'qwen_gaps.json').read_text())
-_w = lambda gs: tuple(max(len(f"{x:+.1f}") for x in xs) for xs in zip(*[[g['diff'], g['ci95'][0], g['ci95'][1]] for g in gs]))
-WM = _w(list(jc2.values()) + [_ub['llama'][k]['gap_ours_minus'] for k in ('mean_entropy', 'max_entropy')])   # ablation rows are in jc2 too
-WQ = _w(list(qg.values()) + [_ub['qwen'][k]['gap_ours_minus'] for k in ('mean_entropy', 'max_entropy')])
-
-
-def gap_cell(k, w):
-    if k not in jc2:
-        return ''
-    return gap_fmt(jc2[k], w)
+    return B(T[k]['auc_helps'], bh, f"{T[k]['auc_helps']:.2f}")
 
 
 lines = []
 for r in rows:
     if r is None:
-        lines.append('\\midrule[\\lightrulewidth]'); continue
+        lines.append('\\cmidrule(lr){1-6}'); continue
     n, k = r
     lines.append(f"{n} & {B(CV[k]['acc_at_decision_budget'][0], bc, pct(CV[k]['acc_at_decision_budget'][0]))} {{\\tiny$\\pm${pct(CV[k]['acc_at_decision_budget'][1])}}} & "
-                 f"{B(T[k]['acc_at_decision_budget'], bt, pct(T[k]['acc_at_decision_budget']))} & {gap_cell(k, WM)} & {B(T[k]['aubc'], ba, pct(T[k]['aubc']))} & "
+                 f"{B(T[k]['acc_at_decision_budget'], bt, pct(T[k]['acc_at_decision_budget']))} & {B(T[k]['aubc'], ba, pct(T[k]['aubc']))} & "
                  f"{auc_cell(k)} & "
-                 f"{B(qw['cv'][k]['acc_at_decision_budget'][0], bqc, pct(qw['cv'][k]['acc_at_decision_budget'][0]))} {{\\tiny$\\pm${pct(qw['cv'][k]['acc_at_decision_budget'][1])}}} & "
-                 f"{B(qw['test'][k]['acc_at_decision_budget'], bq, pct(qw['test'][k]['acc_at_decision_budget']))} & "
-                 f"{gap_fmt(qg[k], WQ) if k in qg else ''} & {B(qw['test'][k]['aubc'], bqa, pct(qw['test'][k]['aubc']))} & {auc_cell(k, qw['test'], bqh)} \\\\")
-ub = json.loads((R / 'uncertainty_baseline.json').read_text())
-urows = []
-for key, name in (('mean_entropy', 'Mean entropy'), ('max_entropy', 'Max entropy')):
-    L, Q = ub['llama'][key], ub['qwen'][key]; gp = L['gap_ours_minus']
-    urows.append(f"{name} & {pct(L['cv_acc30'][0])} {{\\tiny$\\pm${pct(L['cv_acc30'][1])}}} & {pct(L['test_acc30'])} & "
-                 f"{gap_fmt(gp, WM)} & {pct(L['test_aubc'])} & {L['auc_helps']:.2f} & "
-                 f"{pct(Q['cv_acc30'][0])} {{\\tiny$\\pm${pct(Q['cv_acc30'][1])}}} & {pct(Q['test_acc30'])} & "
-                 f"{gap_fmt(Q['gap_ours_minus'], WQ)} & {pct(Q['test_aubc'])} & {Q['auc_helps']:.2f} \\\\")
-k = lines.index('\\midrule[\\lightrulewidth]'); lines[k:k] = urows
-M_unc = {'uncMaxTest': pct(ub['llama']['max_entropy']['test_acc30']), 'uncMeanTest': pct(ub['llama']['mean_entropy']['test_acc30']),
-         'uncMaxGapCI': f"[{ub['llama']['max_entropy']['gap_ours_minus']['ci95'][0]:+.1f}, {ub['llama']['max_entropy']['gap_ours_minus']['ci95'][1]:+.1f}]",
-         'uncAucMax': f"{max(ub['llama'][k]['auc_helps'] for k in ('mean_entropy', 'max_entropy')):.2f}",
-         'uncSameLlama': f"{100 * ub['llama']['answers_identical_to_original_run']:.1f}"}
-with open(OUT / 'numbers.tex', 'a') as f:
-    f.write(''.join(f'\\newcommand{{\\{k}}}{{{v}}}\n' for k, v in M_unc.items()))
-# teammate checks: need classifier tuned on its own, 10 resplits with tuning, leave-relation-out
-_nt = json.loads((R / 'need_tuning.json').read_text()); _rs = json.loads((R / 'resplit.json').read_text()); _lr = json.loads((R / 'leave_relation_out.json').read_text())
-_ntacc = [100 * v['acc_at_decision_budget'] for k, v in _nt['test'].items() if k.startswith('need, tuned')]
-_g = _rs['gaps_points']; _pb = _lr['pooled_budget']
-M_tm = {'needTunedLo': f"{min(_ntacc):.1f}", 'needTunedHi': f"{max(_ntacc):.1f}", 'rsN': str(_rs['n_splits']),
-        'rsGain': f"{_rs['accuracy_at_30pct_percent']['gain_C']['mean']:.1f}", 'rsGainSd': f"{_rs['accuracy_at_30pct_percent']['gain_C']['std']:.1f}",
-        'rsAlw': f"{_g['gain_C minus always']['mean']:.1f}", 'rsAlwSd': f"{_g['gain_C minus always']['std']:.1f}",
-        'rsPop': f"{_g['gain_C minus popularity']['mean']:.1f}", 'rsPopSd': f"{_g['gain_C minus popularity']['std']:.1f}",
-        'rsAllPos': str(min(_g[k]['n_positive'] for k in _g)),
-        'lroGain': f"{_pb['accuracy_percent']['gain_lro']:.1f}", 'lroDrop': f"{_pb['gaps']['gain_in minus gain_lro']['diff']:.1f}",
-        'lroDropCI': '[{:+.1f}, {:+.1f}]'.format(*_pb['gaps']['gain_in minus gain_lro']['ci95']).replace('-0.0', '0.0'),
-        'lroAlwCI': '[{:+.1f}, {:+.1f}]'.format(*_pb['gaps']['gain_lro minus always']['ci95'])}
-assert all(_g[k]['n_positive'] == _rs['n_splits'] for k in _g)
-with open(OUT / 'numbers.tex', 'a') as f:
-    f.write(''.join(f'\\newcommand{{\\{k}}}{{{v}}}\n' for k, v in M_tm.items()))
+                 f"{B(qw['test'][k]['acc_at_decision_budget'], bq, pct(qw['test'][k]['acc_at_decision_budget']))} \\\\")
 (OUT / 'tab_main.tex').write_text('\n'.join(lines) + '\n\\bottomrule\n')
 
 # Table: feature ablation (same learner, split and tuning; only the feature set changes)
@@ -170,23 +109,23 @@ Bv = lambda v, b: f'\\textbf{{{v:.1f}}}' if round(v, 1) == b else f'{v:.1f}'
 alines = []
 for r in arows:
     if r is None:
-        alines.append('\\cmidrule(lr){1-5}'); continue
+        alines.append('\\cmidrule(lr){1-4}'); continue
     n, k = r
     alines.append(f"{n} & {Bv(100 * CV[k]['acc_at_decision_budget'][0], abc)} {{\\tiny$\\pm${pct(CV[k]['acc_at_decision_budget'][1])}}} & "
-                  f"{Bv(100 * T[k]['acc_at_decision_budget'], abt)} & {gap_cell(k, (4, 4, 4))} & {Bv(100 * T[k]['aubc'], aba)} \\\\")
-alt = [('three-class classifier', jc['learners']['three-class'], 'three-class'), ('S-learner', jc['learners']['S-learner'], 'S-learner')]
-abc = max([abc] + [round(100 * v['cv_acc30'][0], 1) for _, v, _ in alt]); abt = max([abt] + [round(100 * v['test_acc30'], 1) for _, v, _ in alt])
-aba = max([aba] + [round(100 * v['test_aubc'], 1) for _, v, _ in alt])
+                  f"{Bv(100 * T[k]['acc_at_decision_budget'], abt)} & {Bv(100 * T[k]['aubc'], aba)} \\\\")
+alt = [('three-class classifier', jc['learners']['three-class']), ('S-learner', jc['learners']['S-learner'])]
+abc = max([abc] + [round(100 * v['cv_acc30'][0], 1) for _, v in alt]); abt = max([abt] + [round(100 * v['test_acc30'], 1) for _, v in alt])
+aba = max([aba] + [round(100 * v['test_aubc'], 1) for _, v in alt])
 alines = []
 for r in arows:
     if r is None:
-        alines.append('\\cmidrule(lr){1-5}'); continue
+        alines.append('\\cmidrule(lr){1-4}'); continue
     n, k = r
     alines.append(f"{n} & {Bv(100 * CV[k]['acc_at_decision_budget'][0], abc)} {{\\tiny$\\pm${pct(CV[k]['acc_at_decision_budget'][1])}}} & "
-                  f"{Bv(100 * T[k]['acc_at_decision_budget'], abt)} & {gap_cell(k, (4, 4, 4))} & {Bv(100 * T[k]['aubc'], aba)} \\\\")
-alines.append('\\cmidrule(lr){1-5}')
-for n, v, key in alt:
-    alines.append(f"{n} & {Bv(100 * v['cv_acc30'][0], abc)} {{\\tiny$\\pm${pct(v['cv_acc30'][1])}}} & {Bv(100 * v['test_acc30'], abt)} & {gap_cell(key, (4, 4, 4))} & {Bv(100 * v['test_aubc'], aba)} \\\\")
+                  f"{Bv(100 * T[k]['acc_at_decision_budget'], abt)} & {Bv(100 * T[k]['aubc'], aba)} \\\\")
+alines.append('\\cmidrule(lr){1-4}')
+for n, v in alt:
+    alines.append(f"{n} & {Bv(100 * v['cv_acc30'][0], abc)} {{\\tiny$\\pm${pct(v['cv_acc30'][1])}}} & {Bv(100 * v['test_acc30'], abt)} & {Bv(100 * v['test_aubc'], aba)} \\\\")
 (OUT / 'tab_ablation.tex').write_text('\n'.join(alines) + '\n\\bottomrule\n')
 # macros from the reviewer checks (src/judge_checks.py)
 J = {'needAucCV': f"{jc['need_auc_own_label']['cv'][0]:.2f}", 'needAucTest': f"{jc['need_auc_own_label']['test']:.2f}",
@@ -200,25 +139,6 @@ J = {'needAucCV': f"{jc['need_auc_own_label']['cv'][0]:.2f}", 'needAucTest': f"{
      'impRel': pct(imp['prop_code']['drop_acc_at_30']), 'impRelCI': pp(imp['prop_code']['ci95']),
      'miFifth': f"{sorted((v['mi_helps'] for v in eda['feature_association'].values()), reverse=True)[4]:.3f}",
      'rhoTitleHelps': f"{eda['feature_association']['wiki_title_in_top3']['spearman_helps']:.2f}",
-     'rhoParenHelps': f"{eda['feature_association']['name_has_paren']['spearman_helps']:.2f}",
-     'ablRetDrop': f"{100 * (T['gain model, set C']['acc_at_decision_budget'] - T['gain model, set C without retrieval evidence']['acc_at_decision_budget']):.1f}",
-     'refAlwaysTestGain': (lambda r: f"{100 * (r['always_retrieve_test_with_fallback'] - T['always retrieve']['acc_at_decision_budget']):.1f}")(json.loads((R / 'extra.json').read_text())['refusal_fallback']),
-     'refPolicyTestGain': (lambda r: f"{100 * (r['policy_test_acc30_with_fallback'] - r['policy_test_acc30']):.1f}")(json.loads((R / 'extra.json').read_text())['refusal_fallback']),
-     **(lambda ec: {'errHurtN': str(ec['retrieved_hurt']['n']), 'errHurtPage': str(ec['retrieved_hurt']['page_in_top3']), 'errHurtRef': str(ec['retrieved_hurt']['refusal']),
-        'errMissN': str(ec['skipped_would_help']['n']), 'errMissPage': str(ec['skipped_would_help']['page_in_top3']),
-        'errMissPopHigh': str(ec['skipped_would_help']['popularity_tercile_counts_low_mid_high'][2]),
-        'fbExtraPct': f"{100 * ec['fallback_extra_calls_share_of_retrieved']:.1f}"})(json.loads((R / 'error_categories.json').read_text())),
-     'impPopQ': (lambda F: f"{imp['[group] popularity']['drop_acc_at_30'] * (F.split == 'test').sum():.0f}")(pd.read_parquet(R.parent / 'data/features.parquet')),
-     'impRetQ': (lambda F: f"{imp['[group] retrieval evidence']['drop_acc_at_30'] * (F.split == 'test').sum():.0f}")(pd.read_parquet(R.parent / 'data/features.parquet')),
-     'subjPerFold': (lambda F: f"{F[F.split == 'train'].subj_id.nunique() / 5:,.0f}")(pd.read_parquet(R.parent / 'data/features.parquet')),
-     **(lambda J2: {'foldGapPop': f"{J2['cv_fold_gaps']['gain_minus_pop']['mean']:.1f}", 'foldGapPopSd': f"{J2['cv_fold_gaps']['gain_minus_pop']['std']:.1f}",
-        'foldGapNeed': f"{J2['cv_fold_gaps']['gain_minus_need']['mean']:.1f}", 'foldGapNeedSd': f"{J2['cv_fold_gaps']['gain_minus_need']['std']:.1f}",
-        'foldPosPop': str(J2['cv_fold_gaps']['gain_minus_pop']['n_positive']), 'foldPosNeed': str(J2['cv_fold_gaps']['gain_minus_need']['n_positive']),
-        'relN': str(J2['relation_slices']['n_relations']), 'relBest': str(J2['relation_slices']['gain_best_or_tied']),
-        'relBeatAlways': str(J2['relation_slices']['gain_beats_always']),
-        'hFourRho': f"{min(J2['h4_spearman_with_page_in_top3'].values()):.2f}",
-        'promptWords': f"{J2['prompt_words_with_passages']['mean']:.0f}", 'promptWordsSd': f"{J2['prompt_words_with_passages']['std']:.0f}"})(json.loads((R / 'judge_checks2.json').read_text())),
-     'impName': pct(imp['[group] subject name']['drop_acc_at_30']), 'impNameCI': pp(imp['[group] subject name']['ci95']),
      'tokCutPct': (lambda cc: f"{100 * 0.7 * cc['prompt_tokens_saved_per_skipped_question'] / cc['prompt_tokens_with_passages']:.0f}")(json.loads((R / 'extra.json').read_text())['cost'])}
 with open(OUT / 'numbers.tex', 'a') as f:
     f.write(''.join(f'\\newcommand{{\\{k}}}{{{v}}}\n' for k, v in J.items()))
@@ -295,7 +215,7 @@ with open(OUT / 'numbers.tex', 'a') as f:
     f.write(''.join(f'\\newcommand{{\\{k}}}{{{v}}}\n' for k, v in M2.items()))
 
 # Figure: composition of the selected questions at the 30% budget
-fig, ax = plt.subplots(figsize=(3.77, 1.35))
+fig, ax = plt.subplots(figsize=(3.2, 1.35))
 cats = [('helps', '#1F7A72'), ('both correct', '#C9CCD1'), ('neither', '#8E939B'), ('hurts', '#B85C12')]
 rowsf = [('gain model', 'gain model (ours)'), ('popularity threshold', 'popularity'), ('need classifier', 'need classifier'), ('all test questions', 'all questions')]
 for yi, (k, lab) in enumerate(rowsf):
